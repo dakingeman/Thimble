@@ -124,7 +124,7 @@ if(ix){m.scrollLeft+=ix;ax-=ix;}if(iy){m.scrollTop+=iy;ay-=iy;}requestAnimationF
     const val FOCUS_SLIDER = """(function(x,y){var vv=window.visualViewport,ox=vv?vv.offsetLeft:0,oy=vv?vv.offsetTop:0;var e=document.elementFromPoint(x+ox,y+oy);while(e&&e.shadowRoot){var d=e.shadowRoot.elementFromPoint(x+ox,y+oy);if(!d||d===e)break;e=d;}var t=e&&e.closest?e.closest('input[type=range],[role=slider]'):null;if(!t)return 0;t.focus({preventScroll:true});return 1;})"""
 
     /** Runs inside the page: lays it out [w] units wide (0 puts the site's own setting back). */
-    const val PAGE_SIZE = """(function(w){var m=document.querySelector('meta[name=viewport]');if(!m){if(!w)return;m=document.createElement('meta');m.name='viewport';(document.head||document.documentElement).appendChild(m);}if(m.getAttribute('data-lab-orig')===null)m.setAttribute('data-lab-orig',m.getAttribute('content')||'');m.setAttribute('content',w?('width='+w):(m.getAttribute('data-lab-orig')||'width=device-width, initial-scale=1'));})"""
+    const val PAGE_SIZE = """(function(w,f){var m=document.querySelector('meta[name=viewport]');if(!m){if(!w)return;m=document.createElement('meta');m.name='viewport';(document.head||document.documentElement).appendChild(m);}if(m.getAttribute('data-lab-orig')===null)m.setAttribute('data-lab-orig',m.getAttribute('content')||'');var o=m.getAttribute('data-lab-orig')||'';if(w&&f){var x=/(^|[,;\s])width\s*=\s*(\d+)/i.exec(o);w=Math.round((x?+x[2]:(screen.width||w))*100/f);}m.setAttribute('content',w?('width='+w):(o||'width=device-width, initial-scale=1'));})"""
 
     /**
      * Runs inside the page: works a part of a video's own controls. part 2 is the time bar (d: -1 back, +1 on, 0 play or pause),

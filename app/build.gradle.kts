@@ -16,6 +16,10 @@ android {
         manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher"
         manifestPlaceholders["appRound"] = "@mipmap/ic_launcher_round"
     }
+    // Debug builds on Emre's PC sign with the Browser Lab test key (Android's standard public debug key, password "android"),
+    // so a test build made here installs over the one already on the Odin. Release builds are signed with the real key, never this.
+    val labTestKey = rootProject.file("../../Browser Lab/test-key/debug.keystore")
+    if (labTestKey.exists()) signingConfigs { getByName("debug") { storeFile = labTestKey; storePassword = "android"; keyAlias = "androiddebugkey"; keyPassword = "android" } }
     flavorDimensions += "app"
     productFlavors {
         create("thimble") {

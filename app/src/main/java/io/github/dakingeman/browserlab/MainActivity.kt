@@ -1325,9 +1325,12 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
         // R241: a site can keep its own size (Sites); every other site follows Settings → Page size. A desktop site sets its own width.
         val f = Sites.SIZES[siteSize()]
         val desk = (page as? GeckoPage)?.desktopHere == true
-        val wide = if (f == 1f || desk || page.view.width == 0 || isStart(page.url)) 0 else      // R124: Thimble's own start page keeps its size; the launch picture matches it
- (page.view.width / dp / f).roundToInt()
-        page.call("PAGE_SIZE", "$wide", null)
+        // R324 (Emre: "85 is more zoomed in than 100"): every size is a step from the site's own 100 %. A site that sets its own
+        // width (PCGamingWiki) is shrunk or grown from that width, not from the screen's, so 85 % is always smaller than 100 %.
+        val wide = if (f == 1f || desk || page.view.width == 0 || isStart(page.url)) "0" else      // R124: Thimble's own start page keeps its size; the launch picture matches it
+            "${(page.view.width / dp).roundToInt()},${(f * 100).roundToInt()}"      // whole numbers only: a call mixing a whole number and a decimal never reaches the page
+        Log.i(TAG, "page size ${Sites.SIZE_NAMES[siteSize()]} desk=$desk sends $wide")
+        page.call("PAGE_SIZE", wide, null)
         dirty = true
     }
 
@@ -3093,7 +3096,9 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
         val f = shelf.findFocus()
         val row = groups.indexOfFirst { g -> g.any { it === f } }
         if (row < 0) { choose(homeSpot()); return }
-        val g = groups[row]; val i = g.indexOf(f)
+        // R324 (Emre: Right from the address sometimes did nothing): the rows are written down when the menu is filled, and a chip
+        // in the address (reader, translate, snips) can hide afterwards. A step only ever lands on something that is there now.
+        val g0 = groups[row]; val g = g0.filter { it === f || (it.isShown && it.isFocusable) }; val i = g.indexOf(f)
         if (d.dx != 0) {
             val to = g.getOrNull(i + d.dx)
             // Left from the first tab: up to the section names, the one on show
@@ -3101,7 +3106,7 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
             // R155: with pictures, Private and Tabs and the buttons share one line: left and right cross between them
             if (to == null && tabPicsOn() && menuFold == null && !stepRepeat) {
                 val quickRow = groups.firstOrNull { q -> q.any { it.tag == "history" } }
-                if (d.dx < 0 && quickRow != null && g === quickRow) { groups.firstOrNull { isSecRow(it) }?.let { s -> s.last().let { choose(it, true); rowMemory[rowKey(s)] = it.tag } }; return }
+                if (d.dx < 0 && quickRow != null && g0 === quickRow) { groups.firstOrNull { isSecRow(it) }?.let { s -> s.last().let { choose(it, true); rowMemory[rowKey(s)] = it.tag } }; return }
                 if (d.dx > 0 && isSecRow(g) && quickRow != null) { quickRow.first().let { choose(it, true); rowMemory[rowKey(quickRow)] = it.tag }; return }
             }
             // R153: short rows loop round at their ends (a fresh press); the tab row doesn't, so you never lose your place in a long row
