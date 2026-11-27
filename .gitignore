@@ -21,3 +21,8 @@ keystore.properties
 
 # Design review pictures from building Thimble (kept out of the code)
 tools/redline/
+
+# Signed APKs Android Studio writes next to the app
+/app/thimble/
+/app/preview/
+/app/lab/
