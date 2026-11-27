@@ -1,0 +1,1 @@
+(function(x,y){var vv=window.visualViewport,ox=vv?vv.offsetLeft:0,oy=vv?vv.offsetTop:0;var e=document.elementFromPoint(x+ox,y+oy);while(e&&e.shadowRoot){var d=e.shadowRoot.elementFromPoint(x+ox,y+oy);if(!d||d===e)break;e=d;}var t=e&&e.closest?e.closest('input[type=range],[role=slider]'):null;if(!t)return 0;t.focus({preventScroll:true});return 1;})

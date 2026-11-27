@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="darkreader-lock">
+<title>Start page</title>
+<style>
+/* Thimble's start page (round 83, A: the logo beside the search). Colours from the brand kit, round 82.
+   R210: every size here is a named value from the app's rulebook (Design.kt, DESIGN_GUIDE.md). One part is 4 px; nothing below
+   :root may carry a number of its own (StartPageRulebookTest). */
+:root{--hint-glow:8px;--hint-wiggle:2.2s;--hint-fade:.25s;--base:#16171B;--card:#272A2F;--raised:#32353C;--text:#EFF0F2;--muted:#AAAEB6;--pine:#1F9E86;color-scheme:dark;
+  --xs:4px;--s:8px;--m:12px;--l:16px;--xl:24px;--xxl:32px;            /* Design.Space */
+  --r-icon:4px;--r-m:12px;--r-l:16px;--r-pill:24px;                   /* Design.Corner */
+  --icon-xs:16px;--icon-s:20px;--icon:24px;--tile:36px;--control:48px;--logo:56px;--card-h:64px;--card-w:208px;--column:760px;--key-room:60px;
+  --ring:3px;--edge:1.5px;                                            /* Design.Size.RING; the private search box's quiet edge (R134) */
+  --caption:12px;--caption-l:16px;--body:14px;--body-l:20px;--title:16px;--title-l:24px;   /* Design.Type, size and line height */
+  --standard:.18s;--arrive:cubic-bezier(.05,.7,.1,1)}                 /* Design.Motion */
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--base);}
+h2,#recent,.empty,.kept{opacity:0;transition:opacity var(--standard) var(--arrive)}body.in h2,body.in #recent,body.in .empty,body.in .kept{opacity:1}
+/* R154: what Thimble has kept out so far, one quiet line under the search. R210: it starts exactly where the search words start. */
+.kept{display:none;margin:var(--m) 0 0 calc(var(--logo) + var(--l) + var(--xl));font-size:var(--body);line-height:var(--body-l);color:var(--muted)}.kept b{color:var(--text);font-weight:600}.kept.on{display:block}
+body.he .kept{margin-left:calc(var(--logo) + var(--l) + var(--control))}
+html,body{color:var(--text);font:var(--body)/var(--body-l) system-ui,"Roboto",sans-serif;min-height:100%}
+main{max-width:var(--column);margin:0 auto;padding:var(--xxl) var(--xl) var(--xl)}
+.top{display:flex;align-items:center;gap:var(--l)}
+.top svg{flex:none;width:var(--logo);height:var(--logo);display:block}
+form{flex:1;min-width:0;position:relative}
+/* R186: the search engine's icon in the box, and the button that jumps here (it steps aside while you type) */
+#eng{position:absolute;left:var(--l);top:calc((var(--control) - var(--icon-s))/2);width:var(--icon-s);height:var(--icon-s);border-radius:var(--r-icon);display:none}
+#lsk{position:absolute;right:var(--m);top:50%;transform:translateY(-50%);height:var(--icon);width:auto;display:none;pointer-events:none}
+form.he #eng{display:block}form.he input{padding-left:var(--control)}
+form.hk #lsk{display:block}form.hk input{padding-right:var(--key-room)}
+form.hk input:focus~#lsk{display:none}
+input{width:100%;height:var(--control);border:0;border-radius:var(--r-pill);background:var(--card);color:var(--text);font:inherit;font-size:var(--title);padding:0 var(--xl);outline:none}
+input::placeholder{color:var(--muted)}
+input:focus{box-shadow:0 0 0 var(--ring) var(--pine)}
+h2{font-size:var(--body);line-height:var(--body-l);font-weight:600;color:var(--muted);margin:var(--xxl) 0 var(--m) var(--xs)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--card-w),1fr));gap:var(--m)}
+a.card{display:flex;flex-direction:column;justify-content:center;gap:var(--xs);min-height:var(--card-h);padding:var(--m) var(--l);border-radius:var(--r-l);background:var(--card);color:var(--text);text-decoration:none;overflow:hidden}
+a.card .t{font-size:var(--body);line-height:var(--body-l);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+a.card .h{display:flex;align-items:center;gap:var(--s);font-size:var(--caption);line-height:var(--caption-l);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+a.card .h img{width:var(--icon-xs);height:var(--icon-xs);border-radius:var(--r-icon);flex:none}
+.empty{color:var(--muted);padding:var(--xs) var(--xs) 0}
+/* R134: a private tab's start page (R128-P2, Dusk) */
+body.pv{--pine:#8B78E6}
+body.pv input{background:#25222F;box-shadow:inset 0 0 0 var(--edge) rgba(139,120,230,.34)}
+body.pv input:focus{box-shadow:0 0 0 var(--ring) #8B78E6}
+.pcard{display:none;margin-top:var(--xl);border-radius:var(--r-l);background:#201D2B;padding:var(--xl);gap:var(--l);align-items:flex-start}
+body.pv .pcard{display:flex}
+.pcard .ic{width:var(--tile);height:var(--tile);border-radius:var(--r-m);background:rgba(139,120,230,.14);display:flex;align-items:center;justify-content:center;flex:none}
+.pcard h3{font-size:var(--title);line-height:var(--title-l);font-weight:600}
+.pcard p{color:var(--muted);margin-top:var(--xs)}
+/* R321 (R255-C1, R256-T3): hold A on the thimble to play Thread the needle */
+#logo{cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}
+/* R323 (Emre: no square highlight; "the thumb should maybe wiggle a bit and have a very minor shine"): only while Thimble's pointer rests here */
+#logo .th{transform-box:fill-box;transform-origin:50% 100%;transition:filter var(--hint-fade) ease-out}
+#logo[data-thlit]:not(.hold) .th{animation:thw var(--hint-wiggle) ease-in-out infinite;filter:drop-shadow(0 0 var(--hint-glow) rgba(239,240,242,.32))}
+#logo[data-thlit].hold .th{filter:drop-shadow(0 0 var(--hint-glow) rgba(239,240,242,.32))}
+@keyframes thw{0%,42%,100%{transform:rotate(0)}7%{transform:rotate(-6deg)}15%{transform:rotate(5deg)}23%{transform:rotate(-3deg)}31%{transform:rotate(1.5deg)}}
+@media (prefers-reduced-motion:reduce){#logo[data-thlit]:not(.hold) .th{animation:none}}
+</style></head>
+<body><main>
+<div class="top"><svg id="logo" viewBox="94.462 94.938 323.077 323.077" role="button" aria-label="Thread the needle, hold to play" data-thquiet></svg>
+<form id="f" autocomplete="off"><input id="q" type="search" enterkeyhint="go" placeholder="Search or type an address" aria-label="Search or type an address"><img id="eng" alt=""><img id="lsk" alt=""></form></div>
+<p class="kept" id="kept"></p>
+<div class="pcard"><div class="ic"><svg viewBox="166 196 180 210" width="24" height="24"><path d="M193.99 382.25 L202.381 262.251 A53.75 53.75 0 0 1 256 212.25 A53.75 53.75 0 0 1 309.619 262.251 L318.01 382.25 A27.825 27.825 0 0 1 280.003 382.25 Q277.503 376.25 275.003 382.25 A27.825 27.825 0 0 1 236.997 382.25 Q234.497 376.25 231.997 382.25 A27.825 27.825 0 0 1 193.99 382.25 Z" fill="#8B78E6" stroke="#8B78E6" stroke-width="12.5" stroke-linejoin="round"/><ellipse cx="234.75" cy="281" rx="13.75" ry="20" fill="#EFF0F2"/><ellipse cx="277.25" cy="281" rx="13.75" ry="20" fill="#EFF0F2"/></svg></div>
+<div><h3>You’re in a private tab</h3><p>Thimble keeps nothing from here: no history, no page marks, and you can’t reopen a private tab once it’s closed. The ad blocker and tracker blocking still work. Sites and your network can still see what you visit.</p></div></div>
+<h2 id="rh">Pick up where you left off</h2>
+<div class="grid" id="recent"></div>
+</main>
+<script>
+(function(){
+// ---- the logo, drawn from the brand kit's geometry (version 2, R207: tools/geo.js and appgen.js), and its animation (R73-B, locked in R74)
+// One centre, two measures: the line is 25 thick, every gap 20; every side leans 4 degrees; the lines end above the thumb's base.
+var CX=256,CY=266,AL=4*Math.PI/180,INK='#EFF0F2',PINE='#1F9E86',LW=25;
+function f(n){return (+n).toFixed(2)}
+function arch(r,end){var px=r*Math.cos(AL),py=r*Math.sin(AL),b=px+(end-CY+py)*Math.tan(AL);return {r:r,end:end,px:px,py:py,b:b,Lq:r*(Math.PI/2-AL),Ll:(end-CY+py)/Math.cos(AL),sig:r*48*Math.PI/180,full:r*(Math.PI/2-AL)+(end-CY+py)/Math.cos(AL)}}
+var G1=arch(137.5,351),G2=arch(92.5,351),PC='M196.146 261.815 A60 60 0 0 1 256 206 A60 60 0 0 1 315.854 261.815 L324.769 389.314 A6.25 6.25 0 0 1 318.535 396 L193.465 396 A6.25 6.25 0 0 1 187.231 389.314 Z',NAIL='M216.097 263.21 A40 40 0 0 1 256 226 A40 40 0 0 1 295.903 263.21 L297.029 279.314 A6.25 6.25 0 0 1 293.743 285.261 A80 80 0 0 1 256 294.723 A80 80 0 0 1 218.257 285.261 A6.25 6.25 0 0 1 214.971 279.314 Z';
+var Q0=new URLSearchParams(location.search),PV=Q0.get('pv')==='1',PR=+(Q0.get('pr')||3),PP=+(Q0.get('pp')||PR),DUSK='#8B78E6';
+var GHOST='M193.99 382.25 L202.381 262.251 A53.75 53.75 0 0 1 256 212.25 A53.75 53.75 0 0 1 309.619 262.251 L318.01 382.25 A27.825 27.825 0 0 1 280.003 382.25 Q277.503 376.25 275.003 382.25 A27.825 27.825 0 0 1 236.997 382.25 Q234.497 376.25 231.997 382.25 A27.825 27.825 0 0 1 193.99 382.25 Z';
+function thumb(p){var sc=1-.10*p,T='<g class="th"><g transform="translate('+CX+' '+CY+') scale('+f(sc)+') translate(-'+CX+' -'+CY+')">';
+  if(PV)return T+'<path d="'+GHOST+'" fill="'+DUSK+'" stroke="'+DUSK+'" stroke-width="12.5" stroke-linejoin="round"/><ellipse cx="234.75" cy="281" rx="13.75" ry="20" fill="'+INK+'"/><ellipse cx="277.25" cy="281" rx="13.75" ry="20" fill="'+INK+'"/></g></g>';
+  return T+'<path d="'+PC+'" fill="'+PINE+'"/><path d="'+NAIL+'" fill="'+INK+'"/>'+(p>0.004?'<path d="'+PC+'" fill="#000" opacity="'+f(.16*p)+'"/>':'')+'</g></g>'}
+function line(g,s,op,rr){if(s<=0.01||op<=0)return '';var d;
+  if(s<=g.Lq){var r=rr||g.r,th=s/g.r,a0=-Math.PI/2-th,a1=-Math.PI/2+th;d='M'+f(CX+r*Math.cos(a0))+' '+f(CY+r*Math.sin(a0))+' A'+f(r)+' '+f(r)+' 0 0 1 '+f(CX+r*Math.cos(a1))+' '+f(CY+r*Math.sin(a1))}
+  else{var k=Math.min(1,(s-g.Lq)/g.Ll),x=g.px+(g.b-g.px)*k,y=CY-g.py+(g.end-CY+g.py)*k;d='M'+f(CX-x)+' '+f(y)+' L'+f(CX-g.px)+' '+f(CY-g.py)+' A'+g.r+' '+g.r+' 0 0 1 '+f(CX+g.px)+' '+f(CY-g.py)+' L'+f(CX+x)+' '+f(y)}
+  return '<path d="'+d+'" fill="none" stroke="'+INK+'" stroke-width="'+LW+'" stroke-linecap="round" stroke-linejoin="round" opacity="'+f(op)+'"/>'}
+var cl=function(x){return Math.max(0,Math.min(1,x))},sine=function(x){return -(Math.cos(Math.PI*cl(x))-1)/2},sineOut=function(x){return Math.sin(cl(x)*Math.PI/2)};
+var D=170,P0=115,TC=D,GROW=260,PAUSE=D/2,END=TC+2*D+PAUSE+40+GROW;
+function push(t){return t<P0?0:t<TC?sineOut((t-P0)/80):1-sine((t-TC)/160)}
+function frame(t){
+  var a=t<TC?{s:0,op:0}:t<TC+2*D+PAUSE?{s:G2.sig,op:cl((t-TC)/100),r:G2.r-24+24*sineOut((t-TC)/D)}:{s:G2.sig+(G2.full-G2.sig)*sine((t-TC-2*D-PAUSE)/GROW),op:1};
+  var b=t<TC+D?{s:0,op:0}:t<TC+2*D+PAUSE+40?{s:G1.sig,op:cl((t-TC-D)/80),r:G2.r+(G1.r-G2.r)*sineOut((t-TC-D)/D)}:{s:G1.sig+(G1.full-G1.sig)*sine((t-TC-2*D-PAUSE-40)/GROW),op:1};
+  return line(G1,b.s,b.op,b.r)+line(G2,a.s,a.op,a.r)+thumb(push(t))}
+var svg=document.getElementById('logo'),Q=new URLSearchParams(location.search);
+// R135: the logo stays centred in its place whatever is showing (same numbers as the app's ProtectionMark.lift; R208: version 2 shapes)
+function lift(i,o){var a=Math.max(i,o),top=206-45*a-45*o,bot=396;return (116+bot)/2-(top+bot)/2}
+function heldAt(h,L){return '<g transform="translate(0 '+f(L)+')">'+h+'</g>'}
+function held(h,i,o){return heldAt(h,lift(i,o))}
+// R136: PR is two bits: 1 the inner line (tracker blocking), 2 the outer line (the ad blocker)
+var still=function(){svg.innerHTML=held((PR&2?line(G1,G1.full,1):'')+(PR&1?line(G2,G2.full,1):'')+thumb(0),PR&1?1:0,PR&2?1:0)};
+if(PV){document.body.classList.add('pv');document.getElementById('q').placeholder='Search privately, or type an address'}
+// R134 (R133): the lines are the thimble: inner = tracker blocking, outer = the ad blocker. When that changed since the last
+// start page, each line forms from the top middle down around the thumb (560 ms, inner first), or draws back up (420 ms, outer first).
+var RUN=0;
+function protAnim(){var DUR=560,GAP=220,OD=420,OG=160,iF=PP&1?1:0,iT=PR&1?1:0,oF=PP&2?1:0,oT=PR&2?1:0,on=(iT>iF)||(oT>oF),t0=null,me=++RUN;
+  function k(x,going){x=cl(x);var io=x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;return going?io:io*.15+(1-Math.pow(1-x,3))*.85}
+  function v(a,b,t,d,dur){return a===b?b:a+(b-a)*k((t-d)/dur,b<a)}
+  // R208: the whole logo glides to its new place on its own clock (same numbers as the app's ProtectionMark): more lines coming, it settles
+  // at once (300 ms) and the lines form around it; lines going, it waits until the outer line is nearly gone. So a line's first dot always has room above it.
+  var Lf=lift(iF,oF),Lt=lift(iT,oT),Ld=Lt>Lf?0:(oT<oF?(on?GAP:0)+.57*(on?DUR:OD):0);
+  function rise(t){var x=cl((t-Ld)/(Lt>Lf?300:400));return Lf+(Lt-Lf)*(Lt>Lf?1-Math.pow(1-x,3):(x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2))}
+  requestAnimationFrame(function st(ts){if(t0===null)t0=ts;var t=ts-t0,iv=v(iF,iT,t,on?0:OG,on?DUR:OD),ov=v(oF,oT,t,on?GAP:0,on?DUR:OD),L=rise(t);if(ov>0.002)L=Math.max(L,-13);
+    if(me!==RUN)return;svg.innerHTML=heldAt(line(G1,G1.full*ov,cl(ov/.08))+line(G2,G2.full*iv,cl(iv/.08))+thumb(0),L);if(t<1300)requestAnimationFrame(st);else still()})}
+// R135: the app says the protection changed while this page was already open: the logo moves from what it shows to the new state
+addEventListener('message',function(e){if(e.origin!==location.origin||!e.data||e.data.thimbleProt===undefined)return;var n=+e.data.thimbleProt;if(n===PR||play)return;
+  if(calm){PR=n;still();return}PP=PR;PR=n;protAnim()});
+// L4: the logo plays in its place when the app opens; every other time it just sits there. Android's "Remove animations" skips it.
+var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+// The page fades in first and settles; only then does the logo play, so nothing starts half-hidden (R93).
+var play=Q.get('play')==='1'&&!calm&&PR===3&&!PV;
+var change=!play&&!calm&&PP!==PR;
+if(play)svg.innerHTML=frame(0);else if(change){var keep=PR;PR=PP;still();PR=keep}else still();
+function begin(){document.body.classList.add('in');if(change)setTimeout(protAnim,380);if(!play)return;
+  setTimeout(function(){var t0=null;requestAnimationFrame(function step(ts){if(t0===null)t0=ts;var t=ts-t0;if(t>=END){still();return}svg.innerHTML=frame(t);requestAnimationFrame(step)})},220)}
+// two frames: the first paints the empty page, the second starts the fade (site icons load on their own and never hold it up)
+requestAnimationFrame(function(){requestAnimationFrame(begin)});
+
+// ---- R321: hold A on the thimble to play Thread the needle (R254 way in; R255-C1 the lines light up; R256-T3 Gather, Emre's picks).
+// A press: the thumb dips and both lines light up. Held: the light runs round the lines from the top, inner first (900 ms). Let go
+// early: they go back. Full: the lines gather into the thumb, the thumb becomes the thread's head and glides to where the game's
+// thread rides, the page eases away, and the game takes over from there (game.html?from=start).
+(function(){var HOLD=900,K=null,lit=0,t0=0,gone=false,ACC=PV?DUSK:PINE;
+  function lp(g){return 'M'+f(CX-g.b)+' '+f(g.end)+' L'+f(CX-g.px)+' '+f(CY-g.py)+' A'+g.r+' '+g.r+' 0 0 1 '+f(CX+g.px)+' '+f(CY-g.py)+' L'+f(CX+g.b)+' '+f(g.end)}
+  // one line in the accent, drawn from its top middle out to both ends (p 0..1); r gathers it back to the top (0..1)
+  function lightLine(g,p,on,r){if(p<=0.002)return '';var len=p*(1-(r||0));
+    return '<path d="'+lp(g)+'" fill="none" stroke="'+ACC+'" stroke-width="'+LW+'" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="'+f(len)+' 1" stroke-dashoffset="'+f(-(0.5-len/2))+'" opacity="'+(on?1:.55)+'"/>'}
+  function base(hop,r,ts){var i=PR&1?1:0,o=PR&2?1:0,h='';
+    // a line that isn't on shows as a faint guide while you hold, so the light still has somewhere to run
+    [[G1,o],[G2,i]].forEach(function(x){h+=x[1]?line(x[0],x[0].full,1-(r||0)):'<path d="'+lp(x[0])+'" fill="none" stroke="'+INK+'" stroke-width="'+LW+'" stroke-linecap="round" stroke-dasharray="2 40" opacity="'+f(.22*(1-(r||0)))+'"/>'});
+    return h}
+  function draw(p,hop,r,ts){var i=PR&1?1:0,o=PR&2?1:0,pi=cl(p*2),po=cl(p*2-1);
+    svg.innerHTML=heldAt(base(hop,r)+lightLine(G2,pi,i,r)+lightLine(G1,po,o,r)+'<g transform="translate(0 '+f(hop)+') translate('+CX+' 300) scale('+f(ts==null?1:ts)+') translate(-'+CX+' -300)">'+thumb(0)+'</g>',lift(i,o))}
+  function down(e){if(gone||e.button>0)return;e.preventDefault();if(calm){go();return}K=true;t0=performance.now();svg.classList.add('hold');
+    requestAnimationFrame(function st(ts){if(K!==true)return;var t=performance.now()-t0,hop=-18*Math.sin(Math.PI*cl(t/400))*(t<400?1:0);
+      lit=cl((t-120)/HOLD);draw(lit,hop,0,1);if(lit>=1){K=null;gather();return}requestAnimationFrame(st)})}
+  function up(){if(K!==true)return;K=false;var from=lit,a=performance.now();
+    requestAnimationFrame(function st(){var k=cl((performance.now()-a)/180);draw(from*(1-k),0,0,1);if(k<1&&K===false)requestAnimationFrame(st);else if(K===false){still();svg.classList.remove('hold')}})}
+  function go(){gone=true;location.href='game.html?from=start'+(PV?'&pv=1':'')}
+  function gather(){gone=true;try{fetch('/snd?c=HOLD',{cache:'no-store'}).catch(function(){})}catch(x){}
+    // the thimble stops being a button and Thimble's own frame steps aside, so only the thumb is seen gathering
+    svg.removeAttribute('role');svg.removeAttribute('data-thlit');try{postMessage({thimbleQuiet:1},location.origin)}catch(x){}
+    var R=svg.getBoundingClientRect(),sc=R.width/323.077,L=lift(PR&1?1:0,PR&2?1:0),
+      x0=R.left+(CX-94.462)*sc,y0=R.top+(300+L-94.938)*sc,                       // the thumb's middle, on screen
+      vh=innerHeight,u=vh/1080,Wd=innerWidth/u,PWd=Math.min(Wd,1920),
+      x1=((Wd-PWd)/2+PWd*.28)*u,y1=540*u,rr=13*u,                                  // where the game's thread head rides (game.html)
+      veil=document.createElement('div'),dot=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    veil.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;background:#16171B;opacity:0;pointer-events:none';
+    dot.setAttribute('width',innerWidth);dot.setAttribute('height',vh);dot.style.cssText='position:fixed;left:0;top:0;pointer-events:none';
+    document.body.appendChild(veil);document.body.appendChild(dot);
+    // R323 (Emre: "more smooth"): one movement, no pause. The thumb shrinks to a point as the lines gather in, and the point is already
+    // on its way as it forms; head and thread ease out to rest on the game's first frame (lab 513 measured a 160 ms stop before the glide).
+    // The head and the thread are made once and only moved each frame (no page rebuilt per frame).
+    var NS='http://www.w3.org/2000/svg',tp=document.createElementNS(NS,'path'),hd=document.createElementNS(NS,'circle');
+    tp.setAttribute('fill','none');tp.setAttribute('stroke','#3DB89F');tp.setAttribute('stroke-width',f(16*u));tp.setAttribute('stroke-linecap','round');tp.setAttribute('stroke-linejoin','round');
+    hd.setAttribute('fill','#3DB89F');dot.appendChild(tp);dot.appendChild(hd);
+    var asked=false,a=performance.now(),eo=function(x){return 1-Math.pow(1-cl(x),4)},io=function(x){x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},
+      ei=function(x){x=cl(x);return x*x};
+    requestAnimationFrame(function st(){var t=(performance.now()-a)/1000;
+      var r=eo(t/.42),sh=ei((t-.12)/.3),g=io((t-.36)/.8),pf=eo((t-.05)/.5);
+      if(sh<1)draw(1,0,r,1-sh);else if(svg.firstChild)svg.innerHTML='';
+      veil.style.opacity=f(pf);
+      var hx=x0+(x1-x0)*g,hy=y0+(y1-y0)*g,rad=Math.max(rr*Math.min(1,sh*1.4),0.01);
+      // R323: the thread that grows behind the head is the game's own first thread, point for point (game.html: a tail from 700
+      // back, 540 + sin(x/RIDE) * 60, RIDE = 160/1.3), so the last frame here is the game's first frame
+      if(g>0){var len=700*eo(g),pts='';for(var x=-Math.round(len/6)*6;x<=0;x+=6)pts+=(pts?' L':'M')+f(hx+x*u)+' '+f(hy+Math.sin(x/123.077)*60*u);tp.setAttribute('d',pts)}
+      hd.setAttribute('cx',f(hx));hd.setAttribute('cy',f(hy));hd.setAttribute('r',f(sh>0?rad:0.01));
+      // lab 514 measured 100 ms between the last frame here and the game's first: the game is asked for while the head is within
+      // 2 px of rest, so that wait happens while it is still settling
+      if(!asked&&t>=1.09){asked=true;go()}
+      if(t<1.16)requestAnimationFrame(st);else if(!asked){asked=true;go()}})}
+  svg.addEventListener('pointerdown',down);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+  svg.addEventListener('contextmenu',function(e){e.preventDefault()});
+  addEventListener('pageshow',function(e){if(e.persisted){gone=false;K=null;svg.classList.remove('hold');svg.setAttribute('role','button');still();Array.prototype.forEach.call(document.querySelectorAll('body>div[style],body>svg'),function(n){n.remove()})}});
+})();
+// ---- R154: kept out so far (real counts from the app: trackers Firefox stopped, cookie pop-ups kept out of sight)
+(function(){var kt=+(Q.get('kt')||0),kp=+(Q.get('kp')||0),el=document.getElementById('kept');if(PV||(!kt&&!kp))return;
+  var n=function(x){return x.toLocaleString('en-GB')},parts=[];
+  if(kt)parts.push('<b>'+n(kt)+'</b> '+(kt===1?'tracker':'trackers'));if(kp)parts.push('<b>'+n(kp)+'</b> cookie '+(kp===1?'pop-up':'pop-ups'));
+  el.innerHTML='Kept out so far: '+parts.join(' · ');el.classList.add('on')})();
+(function(){var fm=document.getElementById('f');[['eng','pic-engine.png','he'],['lsk','pic-ls.png','hk']].forEach(function(x){var i=document.getElementById(x[0]);
+  i.onload=function(){fm.classList.add(x[2]);document.body.classList.add(x[2])};i.onerror=function(){i.remove()};i.src=x[1]})})();
+// ---- search: an address goes straight there, anything else is a DuckDuckGo search
+document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();var t=document.getElementById('q').value.trim();if(!t)return;
+  location.href=/^https?:\/\//i.test(t)?t:(t.indexOf(' ')<0&&t.indexOf('.')>0)?'https://'+t:(Q.get('s')||'https://duckduckgo.com/?q=')+encodeURIComponent(t)});
+
+// ---- the pages you were on, as the app kept them (title, address). Nothing is made up: no pages yet means a plain line.
+var list=[];try{list=JSON.parse(Q.get('r')||'[]')}catch(e){}
+var box=document.getElementById('recent');
+if(PV){box.remove();document.getElementById('rh').remove()}
+else if(!list.length){box.outerHTML='<div class="empty">Pages you open show up here.</div>'}
+list.slice(0,6).forEach(function(p){var u;try{u=new URL(p.u)}catch(e){return}
+  var a=document.createElement('a');a.className='card';a.href=u.href;
+  var t=document.createElement('div');t.className='t';t.textContent=p.t||u.hostname;
+  var h=document.createElement('div');h.className='h';
+  // R211: the icon comes from the app (kept on the device, made readable on a dark card); only a site it has none for is asked itself
+  var i=document.createElement('img');i.alt='';i.onerror=function(){i.onerror=function(){i.remove()};i.src=u.origin+'/favicon.ico'};i.src='ico-'+u.hostname.replace(/^www\./,'')+'.png';
+  var s=document.createElement('span');s.textContent=u.hostname.replace(/^www\./,'');
+  h.appendChild(i);h.appendChild(s);a.appendChild(t);a.appendChild(h);box.appendChild(a)});
+})();
+</script></body></html>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test: pictures and videos</title>
+<!-- R247 (test builds only): one of each thing the hold-A save menu must tell apart, in a 2 × 3 grid that fits the Odin's screen -->
+<style>
+body{margin:0;background:#16171B;color:#EFF0F2;font-family:Roboto,sans-serif}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:16px}
+.c{height:200px;border-radius:12px;overflow:hidden;position:relative;background:#272A2F}
+.c img,.c video{width:100%;height:100%;object-fit:cover;display:block}
+.bg{background:url(https://picsum.photos/id/1036/1600/900) center/cover}
+.over{position:absolute;inset:0}
+.l{position:absolute;left:8px;bottom:6px;font-size:13px;background:#000a;padding:2px 6px;border-radius:6px;pointer-events:none}
+</style></head><body><div class="g">
+  <div class="c"><img alt="Mountains" src="https://picsum.photos/id/1018/600/400" srcset="https://picsum.photos/id/1018/600/400 600w, https://picsum.photos/id/1018/1200/800 1200w, https://picsum.photos/id/1018/2400/1600 2400w" sizes="300px"><span class="l">1 srcset</span></div>
+  <div class="c"><a href="https://picsum.photos/id/1015/3000/2000.jpg"><img alt="River" src="https://picsum.photos/id/1015/450/300.jpg"></a><span class="l">2 thumb → file</span></div>
+  <div class="c bg"><span class="l">3 background</span></div>
+  <div class="c"><video id="v1" src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" muted loop playsinline preload="metadata"></video><div class="over"></div><span class="l">4 video file</span></div>
+  <div class="c"><video id="v2" muted loop playsinline></video><span class="l">5 video in pieces</span></div>
+  <div class="c"><a href="https://en.wikipedia.org/wiki/Mountain"><img alt="Link" src="https://picsum.photos/id/1016/600/400"></a><span class="l">6 picture in a link</span></div>
+</div>
+<script>
+// a video sent as a blob, like the big video sites (it plays from memory, not from one file address)
+fetch('https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm').then(function(r){ return r.blob(); }).then(function(b){ var v = document.getElementById('v2'); v.src = URL.createObjectURL(b); }).catch(function(){});
+</script></body></html>

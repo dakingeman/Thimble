@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Lab" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:colorAccent">#EDEEF0</item>
+        <!-- R110 hard rule: Android's own grey-white "focused" wash is never drawn on anything. Thimble draws its own Pine ring. -->
+        <item name="android:defaultFocusHighlightEnabled">false</item>
+    </style>
+    <color name="bg">#16171B</color>
+</resources>

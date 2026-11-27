@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Steering test</title>
+<style>
+  :root { --bg:#0B0C0E; --s1:#15171A; --s2:#22262B; --t1:#EDEEF0; --t2:#A9AEB6; --line:rgba(255,255,255,.09); }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--t1); font:16px/1.55 system-ui, sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:32px 24px 96px; }
+  h1 { font-size:28px; line-height:36px; margin:0 0 8px; font-weight:600; }
+  h2 { font-size:20px; line-height:28px; margin:40px 0 12px; font-weight:600; }
+  p { margin:0 0 12px; color:var(--t2); }
+  p.read { color:var(--t1); }
+  a { color:#9DB7E8; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:12px; }
+  .tile { display:flex; flex-direction:column; justify-content:center; min-height:72px; padding:12px 16px; border-radius:12px; background:var(--s1); border:1px solid var(--line); text-decoration:none; color:var(--t1); font-weight:600; }
+  .tile span { font-weight:400; font-size:13px; color:var(--t2); }
+  form { display:flex; gap:12px; }
+  input[type=search], input[type=text] { flex:1; min-width:0; height:48px; border-radius:24px; border:1px solid var(--line); background:var(--s2); color:var(--t1); padding:0 18px; font:inherit; }
+  button { height:48px; padding:0 20px; border-radius:24px; border:0; background:var(--t1); color:#0B0C0E; font:inherit; font-weight:600; }
+  .row { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:16px; }
+  .small button { height:28px; padding:0 10px; border-radius:8px; font-size:13px; background:var(--s2); color:var(--t1); border:1px solid var(--line); }
+  .tight a { margin-right:6px; }
+  select { height:48px; border-radius:12px; background:var(--s2); color:var(--t1); border:1px solid var(--line); padding:0 12px; font:inherit; }
+  label { display:inline-flex; align-items:center; gap:8px; min-height:48px; }
+  input[type=checkbox] { width:22px; height:22px; }
+  input[type=range] { width:240px; }
+  #said { position:sticky; top:0; z-index:2; background:var(--bg); padding:10px 0; margin:0 0 4px; color:var(--t1); border-bottom:1px solid var(--line); min-height:46px; }
+  .gap { height:420px; }
+  .box { height:150px; overflow:auto; border:1px solid var(--line); border-radius:12px; background:var(--s1); padding:4px 16px; }
+  .box a { display:block; min-height:48px; line-height:48px; border-bottom:1px solid var(--line); text-decoration:none; }
+  .side { display:flex; gap:12px; overflow-x:auto; padding-bottom:8px; }
+  .side button { flex:none; width:150px; background:var(--s2); color:var(--t1); border:1px solid var(--line); border-radius:12px; }
+  .veil { position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:10; display:none; justify-content:center; align-items:flex-start; }
+  .veil.on { display:flex; }
+  .pop { width:min(560px, 90vw); margin-top:24px; background:var(--s1); border:1px solid var(--line); border-radius:16px; padding:20px 24px; }
+  .pop.scrolls { max-height:calc(100vh - 48px); overflow:auto; }
+  .pop p { color:var(--t1); }
+  .pop .filler { height:340px; border:1px dashed var(--line); border-radius:12px; margin:12px 0; display:flex; align-items:center; justify-content:center; color:var(--t2); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Steering test</h1>
+  <p>The buttons as picked (R13-A): B back, hold for forward · X new tab, hold to close it · LB and RB switch tabs · Y the shelf (address, downloads) · LT and RT page size. The View button opens Tune: speed, steering, and which engine shows the pages.</p>
+  <p id="said">Nothing opened yet.</p>
+
+  <h2>Practice</h2>
+  <p class="read tight">Links close together, like in an article: <a href="#" data-n="first link">first</a>, <a href="#" data-n="second link">second one</a>, <a href="#" data-n="tiny link">a</a>, <a href="#" data-n="fourth link">the fourth link in this line</a>, <a href="#" data-n="fifth link">fifth</a> and <a href="#" data-n="sixth link">number six</a>. A second line follows with <a href="#" data-n="seventh link">one more</a> right under them, and <a href="#" data-n="eighth link">another</a> a little further along.</p>
+  <div class="row small"><button data-n="small button 1">Small 1</button><button data-n="small button 2">Small 2</button><button data-n="small button 3">Small 3</button><button data-n="small button 4">Small 4</button><button data-n="small button 5">Small 5</button></div>
+  <div class="row"><button data-n="big button left">Big button</button><button data-n="big button right">Another big one</button></div>
+  <div class="row">
+    <label><input type="checkbox" data-n="tick box"> A tick box</label>
+    <select data-n="list"><option>A list to open</option><option>Second choice</option><option>Third choice</option></select>
+    <input type="range" data-n="slider" min="0" max="100" value="40">
+  </div>
+  <div class="row"><input type="text" placeholder="Type here to try the keyboard" data-n="text box"></div>
+
+  <h2>A video</h2>
+  <p>Its play button, time bar, sound, volume and full screen can each be lit and pressed. On the time bar and volume, left and right change them.</p>
+  <video controls preload="metadata" style="width:100%;max-width:720px;border-radius:8px" src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"></video>
+
+  <h2>Things that scroll on their own</h2>
+  <p>Put the pointer over each one and use the right stick.</p>
+  <div class="box">
+    <a href="#" data-n="list link 1">A list inside the page, link 1</a><a href="#" data-n="list link 2">Link 2</a><a href="#" data-n="list link 3">Link 3</a><a href="#" data-n="list link 4">Link 4</a><a href="#" data-n="list link 5">Link 5</a><a href="#" data-n="list link 6">Link 6</a><a href="#" data-n="list link 7">Link 7</a><a href="#" data-n="list link 8">Link 8, the last one</a>
+  </div>
+  <p></p>
+  <div class="side"><button data-n="sideways 1">Sideways 1</button><button data-n="sideways 2">Sideways 2</button><button data-n="sideways 3">Sideways 3</button><button data-n="sideways 4">Sideways 4</button><button data-n="sideways 5">Sideways 5</button><button data-n="sideways 6">Sideways 6</button><button data-n="sideways 7">Sideways 7</button><button data-n="sideways 8">Sideways 8</button></div>
+
+  <h2>Pop-ups, like cookie notices</h2>
+  <div class="row"><button id="p1" data-n="the pop-up that scrolls">Pop-up that scrolls</button><button id="p2" data-n="the pop-up that is too tall">Pop-up that is too tall</button></div>
+
+  <h2>Search the web</h2>
+  <form action="https://duckduckgo.com/" method="get"><input type="search" name="q" placeholder="Search with DuckDuckGo"><button type="submit">Search</button></form>
+
+  <h2>Real sites</h2>
+  <div class="tiles">
+    <a class="tile" href="https://en.wikipedia.org/wiki/Ayn_Odin">Wikipedia<span>An article full of links</span></a>
+    <a class="tile" href="https://www.reddit.com/r/SBCGaming/">Reddit<span>r/SBCGaming</span></a>
+    <a class="tile" href="https://www.mariowiki.com/Bob-omb_Battlefield">Super Mario Wiki<span>A game guide, with adverts</span></a>
+    <a class="tile" href="https://github.com/dakingeman/inlay/releases">GitHub<span>Inlay’s releases, a download page</span></a>
+    <a class="tile" href="https://news.ycombinator.com/">Hacker News<span>Very small links</span></a>
+    <a class="tile" href="https://duckduckgo.com/">DuckDuckGo<span>A search page</span></a>
+  </div>
+
+  <div class="gap"></div>
+  <h2>Far down the page</h2>
+  <p class="read">Scroll here with the right stick, or hop down with the D-pad. <a href="#" data-n="link at the bottom">A link at the bottom</a>.</p>
+</main>
+<div class="veil" id="veil"><div class="pop" id="pop">
+  <h2 style="margin-top:0">A pop-up taller than the screen</h2>
+  <p id="popsay">The button is at the bottom.</p>
+  <div class="filler">Tall filler, like a long cookie notice</div>
+  <div class="row"><button id="ok" data-n="Accept, at the bottom of the pop-up">Accept</button><button id="no" data-n="Reject, at the bottom of the pop-up" style="background:var(--s2);color:var(--t1)">Reject</button></div>
+</div></div>
+<script>
+  var said = document.getElementById('said');
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-n]'); if (!t) return;
+    if (t.tagName === 'A') e.preventDefault();
+    said.textContent = 'You opened: ' + t.getAttribute('data-n');
+  });
+  var veil = document.getElementById('veil'), pop = document.getElementById('pop'), popsay = document.getElementById('popsay');
+  function show(scrolls) {
+    pop.className = 'pop' + (scrolls ? ' scrolls' : ''); pop.scrollTop = 0;
+    popsay.textContent = scrolls ? 'This one scrolls inside itself. Use the right stick to reach the buttons.' : 'This one cannot scroll, like the notice on the Mario wiki. Press LT to make the page smaller until the buttons fit.';
+    veil.className = 'veil on'; document.body.style.overflow = 'hidden';
+  }
+  function hide() { veil.className = 'veil'; document.body.style.overflow = ''; }
+  document.getElementById('p1').addEventListener('click', function () { show(true); });
+  document.getElementById('p2').addEventListener('click', function () { show(false); });
+  document.getElementById('ok').addEventListener('click', hide);
+  document.getElementById('no').addEventListener('click', hide);
+  document.addEventListener('input', function (e) {
+    var t = e.target.closest('[data-n]'); if (t) said.textContent = 'You changed: ' + t.getAttribute('data-n');
+  });
+</script>
+</body>
+</html>

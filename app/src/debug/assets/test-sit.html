@@ -1,0 +1,20 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Thimble situation test</title>
+<style>body{background:#16171a;color:#eff0f2;font:20px system-ui;padding:40px}h1{font-size:28px}</style></head><body>
+<h1 id="h">Situation test</h1><p id="p"></p><p><a href="https://en.wikipedia.org/wiki/Thimble">A link to leave this page</a></p><p><a href="?k=done">A link to a page on this site</a></p>
+<script>
+// R306, test only: one awkward thing a real page can do, picked by ?k=
+var k = new URLSearchParams(location.search).get('k'); document.getElementById('h').textContent = 'Situation: ' + k;
+var say = function(t){ document.getElementById('p').textContent = t; };
+setTimeout(function(){
+  if (k == 'alert') { alert('An alert from the page'); say('alert answered'); }
+  else if (k == 'confirm') { say('confirm said ' + confirm('Do you want to go on?')); }
+  else if (k == 'prompt') { say('prompt said ' + prompt('Your name?', 'Emre')); }
+  else if (k == 'popup') { var w = window.open('https://en.wikipedia.org/wiki/Pop-up_ad', '_blank'); say('pop-up ' + (w ? 'opened' : 'blocked')); }
+  else if (k == 'alerts') { for (var i = 0; i < 5; i++) alert('Alert ' + (i + 1) + ' of 5'); say('five alerts done'); }
+  else if (k == 'hang') { say('the page is busy for 20 s'); var t = Date.now(); while (Date.now() - t < 20000) {} say('the page woke up'); }
+  else if (k == 'mem') { say('using up memory'); var a = []; (function grow(){ for (var i = 0; i < 40; i++) a.push(new Float64Array(1 << 20)); setTimeout(grow, 50); })(); }
+  else if (k == 'unload') { window.addEventListener('beforeunload', function(e){ e.preventDefault(); e.returnValue = ''; }); say('leaving asks first (after you touch the page)'); }
+  else if (k == 'loop') { say('reloading itself'); setTimeout(function(){ location.reload(); }, 300); }
+  else if (k == 'long') { var s = ''; for (var i = 0; i < 4000; i++) s += '<p>Line ' + i + ' of a very long page, ' + 'words '.repeat(20) + '</p>'; document.body.insertAdjacentHTML('beforeend', s); say('a very long page'); }
+}, 800);
+</script></body></html>

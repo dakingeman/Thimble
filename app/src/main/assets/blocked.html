@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page kept out</title>
+<!-- R159: shown instead of a page that Safe Browsing (Firefox's built-in list of known scam and harmful sites) says is
+     dangerous. The page was never loaded. Go back is the big choice; opening it anyway is possible but quiet. -->
+<style>
+:root{--base:#16171B;--card:#272A2F;--raised:#32353C;--text:#EFF0F2;--muted:#AAAEB6;--pine:#1F9E86;--pine-text:#3DB89F;--warn:#E8B85A}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--base);color:var(--text);font-family:Roboto,"Noto Sans",system-ui,sans-serif}
+main{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px 32px}
+.card{width:min(720px,100%);text-align:center}
+.mark{width:84px;height:84px;margin:0 auto 22px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:rgba(232,184,90,.10);box-shadow:inset 0 0 0 3px var(--warn)}
+h1{font-size:28px;line-height:1.25;font-weight:600;margin:0 0 12px}
+.site{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:17px;color:var(--text);background:var(--card);border-radius:10px;padding:8px 14px;margin:0 0 18px}
+.why{font-size:18px;line-height:1.45;color:var(--muted);margin:0 auto 26px;max-width:640px}
+.row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+button{font:inherit;font-size:18px;font-weight:600;border:0;border-radius:28px;padding:14px 30px;cursor:pointer;outline:none;-moz-focusring:none}
+button::-moz-focus-inner{border:0}
+#back{background:var(--pine);color:#111216;min-width:220px}
+#anyway{background:transparent;color:var(--muted);font-weight:500;box-shadow:inset 0 0 0 1.5px #4A4E57}
+.note{font-size:14px;color:#8E929A;margin-top:22px}
+/* R272: the ring for the controller: Pine, with a gap of the page's colour, the same as Thimble's own rings */
+.kb .ring{box-shadow:0 0 0 3px var(--base),0 0 0 6px var(--pine)}
+.kb #anyway.ring{box-shadow:inset 0 0 0 1.5px #4A4E57,0 0 0 3px var(--base),0 0 0 6px var(--pine)}
+/* R272 (Emre: "have the buttons react to being pressed so the user can tell it was pressed… remember to always show a response"):
+   a press dips the button for a moment; Try again also says it is trying, and the page says when trying again didn't help */
+button{transition:transform 120ms cubic-bezier(.2,.7,.1,1),filter 120ms}
+button.press,button:active{transform:scale(.95);filter:brightness(1.18)}
+button.busy{pointer-events:none}
+.spin{display:inline-block;width:18px;height:18px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-3px;margin-right:10px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.again{font-size:16px;color:#3DB89F;margin:-12px 0 22px;animation:in 360ms cubic-bezier(.05,.7,.1,1)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+</style></head>
+<body><main><div class="card">
+  <div class="mark"><svg viewBox="166 196 180 210" width="40" height="46" aria-hidden="true"><path d="M193.99 382.25 L202.381 262.251 A53.75 53.75 0 0 1 256 212.25 A53.75 53.75 0 0 1 309.619 262.251 L318.01 382.25 A27.825 27.825 0 0 1 280.003 382.25 Q277.503 376.25 275.003 382.25 A27.825 27.825 0 0 1 236.997 382.25 Q234.497 376.25 231.997 382.25 A27.825 27.825 0 0 1 193.99 382.25 Z" fill="#1F9E86" stroke="#1F9E86" stroke-width="12.5" stroke-linejoin="round"/></svg></div>
+  <h1>Thimble kept you away from this page</h1>
+  <div class="site" id="site"></div>
+  <p class="why" id="why"></p>
+  <div class="row"><button id="back">Go back</button><button id="anyway">Open it anyway</button></div>
+  <p class="note">Firefox’s Safe Browsing list marks this site as dangerous. Nothing from it was loaded.</p>
+</div></main>
+<script>
+(function(){
+  var u=__U__,k='__K__';
+  var host='';try{host=new URL(u).hostname}catch(e){host=u}
+  document.getElementById('site').textContent=host||'This page';
+  var why={
+    phishing:'It pretends to be a site you trust, to get your passwords, card details or other private information.',
+    malware:'It tries to put harmful software on your device.',
+    unwanted:'It pushes software you didn’t ask for, which can change your device or show you ads.',
+    harmful:'It’s known to offer apps or files that harm devices.'
+  }[k]||'It’s on the list of sites known to be dangerous.';
+  document.getElementById('why').textContent=why;
+  document.getElementById('back').onclick=function(){location.href='https://thimble.local/back'};
+  document.getElementById('anyway').onclick=function(){location.href='https://thimble.local/proceed?u='+encodeURIComponent(u)};
+  
+})();
+</script><script>
+/* R272 (Emre: "these screens should just allow a simple controller navigation (as well as work with direct touch ofc), make sure
+   these kinds of screens always work this way"): Thimble sends the D-pad and left stick here as arrow keys and A as Enter, so
+   the ring goes from button to button like a menu. The main button wears it from the start. A touch hides the ring. */
+(function(){var R=document.documentElement,cur=null;R.classList.add('kb');
+function btns(){return Array.prototype.filter.call(document.querySelectorAll('button,a[href]'),function(b){return !b.hidden&&b.offsetParent!==null})}
+function put(b){if(cur)cur.classList.remove('ring');cur=b;if(b){b.classList.add('ring');try{b.focus({preventScroll:true})}catch(e){}}}
+function dip(b){b.classList.add('press');setTimeout(function(){b.classList.remove('press')},160)}
+function first(){put(document.querySelector('button.main:not([hidden]),#back')||btns()[0]||null)}
+addEventListener('keydown',function(e){var k=e.key;
+  if(k==='Enter'){if(cur&&!cur.hidden){e.preventDefault();dip(cur);cur.click()}return}
+  if(k!=='ArrowLeft'&&k!=='ArrowRight'&&k!=='ArrowUp'&&k!=='ArrowDown')return;e.preventDefault();R.classList.add('kb');
+  var b=btns();if(!b.length)return;var i=b.indexOf(cur);if(i<0){first();return}
+  var r=b[i].getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,best=null,bd=1e9,side=k==='ArrowLeft'||k==='ArrowRight';
+  b.forEach(function(o,j){if(j===i)return;var q=o.getBoundingClientRect(),x=q.left+q.width/2-cx,y=q.top+q.height/2-cy;
+    if(!(k==='ArrowLeft'?x<-4:k==='ArrowRight'?x>4:k==='ArrowUp'?y<-4:y>4))return;var d=side?Math.abs(x)+Math.abs(y)*3:Math.abs(y)+Math.abs(x)*3;if(d<bd){bd=d;best=o}});
+  if(best)put(best)},true);
+addEventListener('pointerdown',function(e){R.classList.remove('kb');var b=e.target.closest&&e.target.closest('button');if(b)dip(b)},true);
+if(document.readyState==='loading')addEventListener('DOMContentLoaded',first);else first();})();
+</script></body></html>

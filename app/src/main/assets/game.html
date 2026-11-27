@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Thread the needle</title>
+<style>
+html,body{margin:0;height:100%;background:#16171B;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100vw;height:100vh}
+</style></head><body><canvas id="c"></canvas>
+<script>
+// R308: Thread the needle, a playable mock-up. Hold A to lift the thread, let go to drop it; pass it through each eye.
+// Drawn in the Odin's own 1920 x 1080 pixels and scaled to any screen: the world is always 1080 high, and wider screens
+// never see further ahead than 16:9 (fair scores everywhere, R296). ?feel=A Float, B Glide, C Swoop (one thing differs).
+'use strict';
+const QS = new URLSearchParams(location.search);
+// R321 (Emre: "we should do B"): Glide is the feel; ?feel= stays for testing
+const FEEL = (QS.get('feel') || 'B').toUpperCase();
+// R321 (R256-T3 Gather): arriving from the start page's thimble, the thread's head is already where it rides; the rest comes in
+// R325 (R325-D): the "not connected" page has a small Thread the needle button too. From there the game starts the same way, and
+// B takes you to the page you wanted (it opens if you're back online, or the "not connected" page comes back if not).
+const OFFLINE = QS.get('from') === 'offline', BACKTO = (QS.get('u') || '').match(/^https?:\/\//) ? QS.get('u') : '';
+let HOST = ''; try { HOST = BACKTO ? new URL(BACKTO).hostname.replace(/^www\./, '') : ''; } catch (e) {}
+const INTRO = QS.get('from') === 'start' || OFFLINE ? performance.now() : 0;
+const FEELS = {
+  A: { name: 'Float', up: -2600, down: 1800, max: 620 },          // speeds up and slows gently, like thread on air
+  B: { name: 'Glide', target: 500, k: 12 },                        // a steady climb and a steady fall
+  C: { name: 'Swoop', up: -1900, down: 1350, max: 860 }          // heavier, wider curves
+};
+const F = FEELS[FEEL] || FEELS.A;
+const C = { bg: '#16171B', card: '#1F2024', line: '#2B2E33', text: '#EFF0F2', mut: '#AAAEB6', faint: '#3A3D44', teal: '#3DB89F', tealDeep: '#1F9E86', snag: '#E8604C' };
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+let W = 1920, H = 1080, S = 1, PW = 1920, OX = 0;
+function fit() {
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr);
+  S = cv.height / 1080; W = cv.width / S; H = 1080;
+  PW = Math.min(W, 1080 * 16 / 9); OX = (W - PW) / 2;          // the play area, centred; the rest is calm backdrop
+}
+addEventListener('resize', fit); fit();
+
+// ---- the app's own sounds and the saved best five (through Thimble's own little server on this phone) ----
+const snd = (c) => { try { fetch('/snd?c=' + c, { cache: 'no-store' }).catch(() => {}); } catch (e) {} };
+let scores = [], tipSeen = false, nowMs = Date.now();
+function load(q) { return fetch('/game?k=' + FEEL + (q || ''), { cache: 'no-store' }).then(r => r.json()).then(j => { scores = j.scores || []; tipSeen = !!j.tip; nowMs = j.now || Date.now(); }).catch(() => {}); }
+load();
+const best = () => scores.length ? scores[0].s : 0;
+
+// ---- the world ----
+const TOP = 150, BOT = 830, HEADX = () => PW * 0.28, THREAD = 16, HEAD = 13;
+let state = 'ready', held = false, rideT = 0;
+let y = 540, vy = 0, d = 0, needles = [], trail = [], score = 0, newBestAt = 0, snagAt = 0, snagNeedle = null, beatBest = false, nearSaid = false;
+let lastNeedleX = 0, lastEye = 520;
+// R323 (Emre: openings "a little more harder to hit as it goes on, but always doable"): every step eases in. Most of the
+// change comes in the first 30 or so stitches, then it levels off; at its hardest a needle still gives the thread more than
+// half again the time it needs to reach the next eye (see addNeedle's reach).
+const ease = (s, n) => 1 - Math.exp(-s / n);
+function speed() { return 300 + 130 * ease(score, 30); }                  // px a second, 300 towards 430
+function gapNow() { return 270 - 115 * ease(score, 22); }                 // the eye's opening, 270 towards 155
+function spacing() { return 500 - 70 * ease(score, 30); }                 // between needles, 500 towards 430
+function addNeedle() {
+  const gap = gapNow(), reach = gap * 1.1 + 90;                             // never a jump the thread can't make
+  let eye = lastEye + (Math.random() * 2 - 1) * reach;
+  eye = Math.max(TOP + 110 + gap / 2, Math.min(BOT - 110 - gap / 2, eye));
+  lastNeedleX += spacing(); lastEye = eye;
+  needles.push({ x: lastNeedleX, eye, gap, threaded: false, passed: false, glow: 0 });
+}
+// R323 (Emre: the start "should be seamless"): from the ready screen the thread keeps going where it is (keep), only the
+// needles and the score start over; after a snag it all starts fresh
+let startedAt = 0;
+function reset(keep) {
+  if (!keep) { y = 540; d = 0; trail = []; }
+  vy = 0; needles = []; score = 0; newBestAt = 0; snagNeedle = null; beatBest = false; nearSaid = false;
+  lastNeedleX = d + 1500; lastEye = 540; needles.push({ x: lastNeedleX, eye: 540, gap: 300, threaded: false, passed: false, glow: 0 });   // R255: the thread rides first
+  for (let i = 0; i < 5; i++) addNeedle();
+}
+reset();
+// the ready screen's thread already has a little tail behind it
+// R323: the same wave the thread rides on below (one wave, so the tail and the ride meet without a corner)
+const RIDE = 160 / 1.3;
+for (let x = -700; x <= 0; x += 6) trail.push({ x, y: 540 + Math.sin(x / RIDE) * 60 });
+// R323 (Emre: "the game starts right away when you long press the icon"): from the start page there is no title screen. The game
+// is on from the first frame; the thread keeps riding its wave until your first press, and the world speeds up from rest over 0.7 s,
+// so the glide in (which eases to rest) carries straight on.
+let riding = false, paceFrom = 0;
+if (INTRO) { state = 'playing'; riding = true; paceFrom = performance.now(); }
+
+// ---- buttons: A (Enter from Thimble), touch, and B (Escape) ----
+function press() {
+  if (state === 'ready') { state = 'playing'; reset(true); startedAt = performance.now(); snd('POP'); }
+  else if (state === 'snagged') { if (performance.now() - snagAt > 700) { state = 'playing'; reset(); snd('POP'); } else return; }
+  riding = false; held = true;
+}
+function release() { held = false; }
+function back() {
+  if (state === 'playing') { state = 'ready'; held = false; snd('BACK'); }
+  else location.href = OFFLINE && BACKTO ? BACKTO : 'https://thimble.local/back';
+}
+// R325: coming back online never interrupts a game. The words say so, and B then opens the page you wanted.
+let backOnline = false;      // only after the device says it's back (Wi-Fi without internet can look "online" from the start)
+addEventListener('online', () => { backOnline = true; }); addEventListener('offline', () => { backOnline = false; });
+function online() { return OFFLINE && backOnline; }
+function backWord() { return OFFLINE && HOST && online() ? 'Open ' + HOST : 'Back'; }
+addEventListener('keydown', e => { if (e.repeat) return; if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowUp') { e.preventDefault(); press(); } else if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); back(); } });
+addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowUp') { e.preventDefault(); release(); } });
+cv.addEventListener('pointerdown', e => { e.preventDefault(); press(); });
+addEventListener('pointerup', release); addEventListener('pointercancel', release);
+document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'playing') { state = 'ready'; held = false; } });
+
+// ---- one step of play ----
+function step(dt) {
+  if (state === 'ready') { rideT += dt; d += 160 * dt; y = 540 + Math.sin(d / RIDE) * 60; trailPush(); return; }      // game time, so a paused tab never jumps
+  if (state !== 'playing') return;
+  const pace = paceFrom ? Math.min(1, (performance.now() - paceFrom) / 700) : 1, pk = pace * pace * (3 - 2 * pace);
+  if (pace >= 1) paceFrom = 0;
+  if (riding) { const y0 = y; y = 540 + Math.sin((d + speed() * dt * pk) / RIDE) * 60; vy = dt > 0 ? (y - y0) / dt : 0; }
+  else {
+    if (F.target) { const want = held ? -F.target : F.target; vy += (want - vy) * Math.min(1, F.k * dt); }
+    else { vy += (held ? F.up : F.down) * dt; vy = Math.max(-F.max, Math.min(F.max, vy)); }
+    y += vy * dt;
+    if (y < TOP + 20) { y = TOP + 20; vy = Math.max(0, vy); }
+    if (y > BOT - 20) { y = BOT - 20; vy = Math.min(0, vy); }
+  }
+  const before = d; d += speed() * dt * pk;
+  const hx = HEADX();
+  for (const n of needles) {
+    if (n.passed) continue;
+    if (n.x - before > 0 && n.x - d <= 0) {                                  // the thread reaches this needle now
+      n.passed = true;
+      if (Math.abs(y - n.eye) <= n.gap / 2 - 4) {
+        n.threaded = true; n.glow = 1; score++; riding = false;      // R323 (lab 516 rode through 4 needles on its own): the ride carries you through the first one only
+        if (!tipSeen) { tipSeen = true; load('&tip=1'); }
+        if (best() && score === best() + 1) { beatBest = true; newBestAt = performance.now(); snd('SWITCH_ON'); }
+        else if (best() && !beatBest && score >= best() - 2 && !nearSaid) { nearSaid = true; snd('STEP'); }
+        else snd('PICK');
+      } else { snag(n); return; }
+    }
+  }
+  while (needles.length && needles[0].x - d < -hx - 200) needles.shift();
+  while (needles.length < 7) addNeedle();
+  trailPush();
+}
+function trailPush() { trail.push({ x: d, y }); while (trail.length && trail[0].x < d - HEADX() - 60) trail.shift(); if (trail.length > 2400) trail.shift(); }
+function snag(n) {
+  state = 'snagged'; snagAt = performance.now(); snagNeedle = n; held = false; snd('EDGE');
+  if (score > 0) load('&save=' + score); else load();
+}
+
+// ---- drawing ----
+function rr(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+// R323 (Emre: "the visuals seem a bit sloppy"): one clean shape per needle. The shaft and the eye's frame are a single path with
+// the eye cut out (nothing shows through the opening), walls of even thickness, corners parallel (inner = outer - wall).
+// Fading never makes it see-through: a dimmer needle is drawn in colours mixed toward the background instead.
+const SHAFT = 14, EYE_W = 34, WALL = 10, TIP = 56;
+function mix(a, b, k) { const p = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); const x = p(a), y = p(b);
+  return 'rgb(' + x.map((v, i) => Math.round(y[i] + (v - y[i]) * k)).join(',') + ')'; }
+function metal(x, k) {
+  const m = g.createLinearGradient(x - EYE_W / 2, 0, x + EYE_W / 2, 0);
+  m.addColorStop(0, mix('#8F959D', C.bg, k)); m.addColorStop(.45, mix('#E9EBEE', C.bg, k)); m.addColorStop(1, mix('#A7ACB4', C.bg, k));
+  return m;
+}
+function capsule(x, y, w, h, back) {             // a pill shape; back = drawn the other way round, so it cuts a hole
+  const r = w / 2, t = y + r, b = y + h - r;
+  if (!back) { g.moveTo(x + w, t); g.lineTo(x + w, b); g.arc(x + r, b, r, 0, Math.PI); g.lineTo(x, t); g.arc(x + r, t, r, Math.PI, 0); }
+  else { g.moveTo(x + w, t); g.arc(x + r, t, r, 0, Math.PI, true); g.lineTo(x, b); g.arc(x + r, b, r, Math.PI, 0, true); g.lineTo(x + w, t); }
+  g.closePath();
+}
+function needlePath(n, sx) {
+  const eh = n.gap + WALL * 2, top = n.eye - eh / 2, bot = n.eye + eh / 2, s = SHAFT / 2;
+  g.beginPath();
+  g.moveTo(sx - s, top + 4); g.lineTo(sx - s, TOP + s); g.arc(sx, TOP + s, s, Math.PI, 0); g.lineTo(sx + s, top + 4); g.closePath();   // above the eye
+  g.moveTo(sx - s, bot - 4); g.lineTo(sx + s, bot - 4); g.lineTo(sx + s, BOT); g.lineTo(sx, BOT + TIP); g.lineTo(sx - s, BOT); g.closePath();   // below, to the point
+  capsule(sx - EYE_W / 2, top, EYE_W, eh, false);
+  capsule(sx - EYE_W / 2 + WALL, n.eye - n.gap / 2, EYE_W - WALL * 2, n.gap, true);     // the opening
+}
+function ring(n, sx, colour, k) {
+  const eh = n.gap + WALL * 2, o = 10;
+  g.save(); g.globalAlpha = k; g.strokeStyle = colour; g.lineWidth = 4; g.beginPath(); capsule(sx - EYE_W / 2 - o, n.eye - eh / 2 - o, EYE_W + o * 2, eh + o * 2, false); g.stroke(); g.restore();
+}
+const dimOf = n => n.threaded ? .5 + .5 * n.glow : 1;      // a passed needle settles back over its glow, never a jump
+function needle(n, sx, k) {
+  g.save(); g.fillStyle = metal(sx, k); needlePath(n, sx); g.fill('nonzero'); g.restore();
+  if (n.glow > 0) ring(n, sx, C.teal, n.glow * k);
+  if (n === snagNeedle) ring(n, sx, C.snag, .9);
+}
+// the eye's near wall, drawn again over the thread so it looks passed through, not laid on top
+function rim(n, sx, k) {
+  g.save(); g.beginPath(); g.rect(sx, 0, EYE_W, H); g.clip();
+  g.fillStyle = metal(sx, k); g.beginPath(); capsule(sx - EYE_W / 2, n.eye - n.gap / 2 - WALL, EYE_W, n.gap + WALL * 2, false);
+  capsule(sx - EYE_W / 2 + WALL, n.eye - n.gap / 2, EYE_W - WALL * 2, n.gap, true); g.fill('nonzero'); g.restore();
+}
+function thread(alpha) {
+  const hx = HEADX(); if (trail.length < 2) return;
+  g.save(); g.globalAlpha = alpha; g.strokeStyle = C.teal; g.lineWidth = THREAD; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.beginPath();
+  for (let i = 0; i < trail.length; i++) { const p = trail[i]; const sx = OX + hx - (d - p.x); if (i === 0) g.moveTo(sx, p.y); else g.lineTo(sx, p.y); }
+  g.stroke();
+  g.fillStyle = C.teal; g.beginPath(); g.arc(OX + hx, y, HEAD, 0, Math.PI * 2); g.fill();
+  g.restore();
+}
+function text(s, x, y, size, color, weight, align) { g.font = (weight || 400) + ' ' + size + 'px Roboto, system-ui, sans-serif'; g.fillStyle = color; g.textAlign = align || 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, x, y); return g.measureText(s).width; }
+function badge(k, x, cy, r) {
+  g.save(); g.fillStyle = '#0A0A0D'; g.beginPath(); g.arc(x, cy, r, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.38)'; g.lineWidth = 3; g.stroke();
+  const col = { A: '#8BD450', B: '#E8604C' }[k]; g.font = '700 ' + Math.round(r * 1.1) + 'px Roboto, system-ui, sans-serif'; g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(k, x, cy + 1); g.restore();
+}
+function hints(list) { let x = 56; for (const [k, label] of list) { badge(k, x + 27, 1022, 27); x += 72; x += text(label, x, 1033, 32, C.text) + 56; } }
+function seam(alpha) {
+  g.save(); g.globalAlpha = alpha; const x0 = OX + 120, w = PW - 240; g.fillStyle = '#1D1F23'; rr(x0, 905, w, 54, 27); g.fill();
+  const n = Math.floor((w - 60) / 27.5), first = Math.max(0, score - n + 1);
+  for (let i = 0; i < n; i++) { const x = x0 + 30 + i * 27.5, k = first + i;
+    if (k < score) { g.strokeStyle = C.teal; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, 942); g.lineTo(x + 16, 922); g.stroke(); }
+    else { g.fillStyle = C.faint; g.beginPath(); g.arc(x + 8, 932, 2.5, 0, Math.PI * 2); g.fill(); } }
+  const b = best();
+  if (b && b >= first && b - first < n && !beatBest) { const bx = x0 + 30 + (b - first) * 27.5 - 6, near = score >= b - 2;
+    const pulse = near ? .55 + .45 * Math.sin(performance.now() / 160) : .5;
+    g.strokeStyle = near ? C.teal : C.text; g.globalAlpha = alpha * pulse; g.lineWidth = 3; g.beginPath(); g.moveTo(bx, 904); g.lineTo(bx, 960); g.stroke();
+    g.globalAlpha = alpha; text('Best', bx, 890, 24, near ? C.teal : C.mut, 400, 'center'); }
+  g.restore();
+}
+function scoreTop() {
+  const nb = beatBest, x = OX + PW - 120;
+  // one line above the needles' tops, so nothing ever runs through it
+  const b = best(), w = score === 1 ? 'stitch' : 'stitches';
+  const lw = text(nb ? w + ' · new best' : (b ? w + ' · best ' + b : w), x, 112, 30, nb ? C.teal : C.mut, 400, 'right');
+  text(String(score), x - lw - 16, 116, 72, nb ? C.teal : C.text, 700, 'right');
+}
+function logo(x, y, s) {
+  g.save(); g.translate(x, y); g.scale(s, s); g.translate(-94.462, -94.938);
+  g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = C.text; g.lineWidth = 25;
+  g.stroke(new Path2D('M112.22 351.00 L118.83 256.41 A137.5 137.5 0 0 1 393.17 256.41 L399.78 351.00'));
+  g.stroke(new Path2D('M157.33 351.00 L163.73 259.55 A92.5 92.5 0 0 1 348.27 259.55 L354.67 351.00'));
+  g.fillStyle = C.tealDeep; g.fill(new Path2D('M196.146 261.815 A60 60 0 0 1 256 206 A60 60 0 0 1 315.854 261.815 L324.769 389.314 A6.25 6.25 0 0 1 318.535 396 L193.465 396 A6.25 6.25 0 0 1 187.231 389.314 Z'));
+  g.fillStyle = C.text; g.fill(new Path2D('M216.097 263.21 A40 40 0 0 1 256 226 A40 40 0 0 1 295.903 263.21 L297.029 279.314 A6.25 6.25 0 0 1 293.743 285.261 A80 80 0 0 1 256 294.723 A80 80 0 0 1 218.257 285.261 A6.25 6.25 0 0 1 214.971 279.314 Z'));
+  g.restore();
+}
+function day(t) { const a = new Date(t), b = new Date(nowMs); if (a.toDateString() === b.toDateString()) return 'Today';
+  return a.getDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][a.getMonth()]; }
+function card() {
+  const w = 800, x = OX + (PW - w) / 2, rows = Math.max(1, scores.length), h = 250 + rows * 70 + 40, top = (1080 - h) / 2 - 20;
+  g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 76; g.shadowOffsetY = 28; g.fillStyle = C.card; rr(x, top, w, h, 38); g.fill(); g.restore();
+  g.save(); g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 3; rr(x, top, w, h, 38); g.stroke(); g.restore();
+  text(score ? 'Snagged on the needle' : 'Snagged on the first needle', x + 54, top + 76, 30, C.mut);
+  const nw = text(String(score), x + 54, top + 172, 96, C.text, 700); text(score === 1 ? 'stitch' : 'stitches', x + 54 + nw + 22, top + 166, 32, C.mut);
+  text('Your best', x + 54, top + 232, 26, C.mut, 500);
+  let mine = -1; scores.forEach((r, i) => { if (mine < 0 && r.s === score && nowMs - r.t < 4000) mine = i; });
+  scores.forEach((r, i) => { const ry = top + 262 + i * 70;
+    if (i === mine) { g.fillStyle = '#2B3B38'; rr(x + 50, ry - 4, w - 100, 62, 18); g.fill(); g.strokeStyle = C.teal; g.lineWidth = 3; g.stroke(); }
+    text(String(i + 1), x + 92, ry + 41, 32, C.mut, 400, 'center');
+    text(r.s + (r.s === 1 ? ' stitch' : ' stitches'), x + 132, ry + 41, 32, C.text, i === 0 ? 700 : 400);
+    text(day(r.t), x + w - 76, ry + 41, 32, C.mut, 400, 'right'); });
+  if (!scores.length) text('Nothing yet. Every eye counts.', x + 54, top + 302, 30, C.text);
+}
+function frame(now) {
+  const dt = Math.min(.033, (now - (frame.last || now)) / 1000); frame.last = now;
+  step(dt);
+  for (const n of needles) n.glow = Math.max(0, n.glow - dt * 1.6);
+  g.setTransform(S, 0, 0, S, 0, 0); g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
+  g.save(); g.beginPath(); g.rect(OX, 0, PW, H); g.clip();
+  const hx = HEADX(), fade = state === 'snagged' ? .35 : 1;
+  const go = startedAt ? Math.min(1, (performance.now() - startedAt) / 300) : 1;     // R323: 0 to 1 over the first 300 ms of a game
+  const xs = [PW * .615, PW * .76, PW * .906], eyes = [520, 440, 600], a = [.35, .2, .1];
+  if (state === 'ready') {
+    xs.forEach((sx, i) => needle({ eye: eyes[i], gap: 120, glow: 0 }, OX + sx, a[i]));
+    thread(1);
+  } else {
+    if (go < 1) xs.forEach((sx, i) => needle({ eye: eyes[i], gap: 120, glow: 0 }, OX + sx, a[i] * (1 - go)));
+    for (const n of needles) { const sx = OX + hx + (n.x - d); if (sx > -60 && sx < OX + PW + 60) needle(n, sx, dimOf(n) * fade); }
+    thread(fade);
+    for (const n of needles) if (n.threaded) { const sx = OX + hx + (n.x - d); if (sx > -60 && sx < OX + PW + 60) rim(n, sx, dimOf(n) * fade); }
+  }
+  g.restore();
+  function readyWords() {
+    logo(OX + 120, 150, 120 / 323.077);
+    text('Thread the needle', OX + 274, 210, 64, C.text, 700);
+    const lw = text('Hold', OX + 274, 266, 32, C.mut); badge('A', OX + 274 + lw + 34, 256, 22); text('to lift the thread, let go to drop it', OX + 274 + lw + 66, 266, 32, C.mut);
+    if (best()) { const w1 = text('Your best', OX + 120, 400, 32, C.mut); const w2 = text(String(best()), OX + 120 + w1 + 16, 404, 44, C.text, 700); text('stitches', OX + 120 + w1 + 16 + w2 + 12, 400, 32, C.mut); }
+  }
+  if (state === 'ready') {
+    readyWords(); seam(1); hints([['A', 'Start'], ['B', backWord()]]);
+  } else if (state === 'playing') {
+    seam(1);
+    if (go < 1) {                     // R323: the title and buttons hand over softly: the old ones out, then the new ones in
+      const out = Math.min(1, go * 2), inn = Math.max(0, go * 2 - 1);
+      g.save(); g.globalAlpha = 1 - out; readyWords(); hints([['A', 'Start'], ['B', backWord()]]); g.restore();
+      g.save(); g.globalAlpha = inn; scoreTop(); hints([['A', 'Hold to lift'], ['B', 'Stop']]); g.restore();
+    } else scoreTop();
+    if (online()) text('Back online', OX + 120, 112, 28, C.teal, 500);      // R325: quiet, and the game carries on
+    if (!tipSeen && score === 0) { const a = .6 + .4 * Math.sin(performance.now() / 300); g.save(); g.globalAlpha = a * go; badge('A', OX + hx + 70, y - 70, 24); text('Hold to lift', OX + hx + 106, y - 60, 30, C.text); g.restore(); }
+    if (beatBest && performance.now() - newBestAt < 1800) { const a = 1 - (performance.now() - newBestAt) / 1800; g.save(); g.globalAlpha = a; text('New best', OX + PW / 2, 116, 44, C.teal, 700, 'center'); g.restore(); }
+    if (go >= 1) hints([['A', 'Hold to lift'], ['B', 'Stop']]);
+  } else { seam(.35); card(); hints([['A', 'Again'], ['B', backWord()]]); }
+  // R321: the way in's last step: everything but the thread's head eases in over the dark, the thread grows out to the left
+  if (INTRO) { const k = Math.min(1, (performance.now() - INTRO) / 600); if (k < 1) { const e = 1 - Math.pow(1 - k, 3);
+    g.save(); g.globalAlpha = 1 - e; g.fillStyle = C.bg; g.fillRect(0, 0, W, H); g.restore();
+    thread(1); } }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script></body></html>

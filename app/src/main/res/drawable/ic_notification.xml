@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thimble notification icon (the small icon, one colour). Generated; do not edit by hand. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="512" android:viewportHeight="512">
+  <group android:translateX="-62.733" android:translateY="-61.844" android:scaleX="1.2451" android:scaleY="1.2451">
+    <path android:pathData="M100.227 343.326 L106.365 255.537 A150 150 0 0 1 256 116 A150 150 0 0 1 405.635 255.537 L411.773 343.326 A17.857 17.857 0 0 1 395.205 362.385 A17.857 17.857 0 0 1 376.146 345.817 L370.007 258.028 A114.286 114.286 0 0 0 256 151.714 A114.286 114.286 0 0 0 141.993 258.028 L135.854 345.817 A17.857 17.857 0 0 1 116.795 362.385 A17.857 17.857 0 0 1 100.227 343.326 Z" android:fillColor="#FFFFFFFF"/>
+    <path android:pathData="M170.495 260.021 A85.714 85.714 0 0 1 256 180.286 A85.714 85.714 0 0 1 341.505 260.021 L350.246 385.02 A8.929 8.929 0 0 1 341.339 394.571 L170.661 394.571 A8.929 8.929 0 0 1 161.754 385.02 Z M198.996 262.014 A57.143 57.143 0 0 1 256 208.857 A57.143 57.143 0 0 1 313.004 262.014 L314.612 285.02 A8.929 8.929 0 0 1 309.918 293.515 A114.286 114.286 0 0 1 256 307.034 A114.286 114.286 0 0 1 202.082 293.515 A8.929 8.929 0 0 1 197.388 285.02 Z" android:fillColor="#FFFFFFFF" android:fillType="evenOdd"/>
+  </group>
+</vector>

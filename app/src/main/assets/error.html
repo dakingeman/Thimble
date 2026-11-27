@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page didn’t open</title>
+<!-- R244 (launch audit): shown when a page can't be reached (no connection, no such site, a certificate that can't be trusted,
+     a time-out). Until now nothing happened at all. Try again is the big choice. -->
+<style>
+:root{--base:#16171B;--card:#272A2F;--text:#EFF0F2;--muted:#AAAEB6;--pine:#1F9E86;--ink:#111216}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--base);color:var(--text);font-family:Roboto,"Noto Sans",system-ui,sans-serif}
+main{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px 32px}
+.card{width:min(720px,100%);text-align:center}
+.mark{width:84px;height:84px;margin:0 auto 22px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--card)}
+h1{font-size:28px;line-height:1.25;font-weight:600;margin:0 0 12px}
+.site{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px;background:var(--card);border-radius:10px;padding:8px 14px;margin:0 0 18px}
+.why{font-size:18px;line-height:1.45;color:var(--muted);margin:0 auto 26px;max-width:640px;text-wrap:balance;white-space:pre-line}
+/* R247 (R246-E2, E3): what is wrong, at a glance: a tick for what works, a cross for what doesn't (the backup's chips) */
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:-2px 0 18px}
+.chips:empty{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px 0 10px;border-radius:16px;background:var(--card);font-size:15px;color:var(--text);white-space:nowrap}
+.chip svg{width:16px;height:16px;flex:none}
+.row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+button{font:inherit;font-size:18px;font-weight:600;border:0;border-radius:28px;padding:14px 30px;cursor:pointer;outline:none}
+button::-moz-focus-inner{border:0}
+button.main{background:var(--pine);color:var(--ink);min-width:220px}
+button.side{background:transparent;color:var(--muted);font-weight:500;box-shadow:inset 0 0 0 1.5px #4A4E57}
+/* R272: the ring for the controller: Pine, with a gap of the page's colour, the same as Thimble's own rings */
+.kb .ring{box-shadow:0 0 0 3px var(--base),0 0 0 6px var(--pine)}
+.kb button.side.ring{box-shadow:inset 0 0 0 1.5px #4A4E57,0 0 0 3px var(--base),0 0 0 6px var(--pine)}
+/* R272 (Emre: "have the buttons react to being pressed so the user can tell it was pressed… remember to always show a response"):
+   a press dips the button for a moment; Try again also says it is trying, and the page says when trying again didn't help */
+button{transition:transform 120ms cubic-bezier(.2,.7,.1,1),filter 120ms}
+button.press,button:active{transform:scale(.95);filter:brightness(1.18)}
+button.busy{pointer-events:none}
+.spin{display:inline-block;width:18px;height:18px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-3px;margin-right:10px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.again{font-size:16px;color:#3DB89F;margin:-12px 0 22px;animation:in 360ms cubic-bezier(.05,.7,.1,1)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+/* R325-D (Emre's pick): when you're not connected, a small quiet way into Thread the needle under the other buttons. D-pad down and A,
+   like the rest; the page still starts on Try again. Not a shortcut key: X already opens and closes tabs. */
+button.game{display:inline-flex;align-items:center;gap:10px;margin-top:22px;font-size:16px;font-weight:500;padding:10px 20px;border-radius:24px;background:transparent;color:#7D828B}
+button.game svg{width:20px;height:20px;flex:none}
+.kb button.game.ring{color:var(--text)}
+</style></head>
+<body><main><div class="card">
+  <div class="mark"><svg id="pic" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#AAAEB6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg></div>
+  <h1 id="h"></h1>
+  <div class="site" id="site"></div>
+  <div class="chips" id="chips"></div>
+  <p class="why" id="why"></p>
+  <div class="row" id="row"><button id="again" class="main">Try again</button><button id="net" class="side" hidden></button><button id="back" class="side">Go back</button></div>
+  <button id="game" class="game" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>Thread the needle</button>
+</div></main>
+<script>
+(function(){
+  var u=__U__,k='__K__',n='__N__',tries=+'__R__'||0;
+  var host='';try{host=new URL(u).hostname}catch(e){host=u}
+  document.getElementById('site').textContent=host||'This page';
+  var T={
+    offline:['You’re not connected','Check the Wi-Fi on this device, then try again.'],
+    nosite:['Thimble can’t find this site','Check the address for typing mistakes. The site may also be down or gone.'],
+    slow:['This page took too long','The site didn’t answer in time. It may be busy or down.'],
+    refused:['The site isn’t answering','It may be down for a moment. Try again in a little while.'],
+    cert:['This site can’t prove who it is','Its security certificate is wrong or out of date, so Thimble didn’t open it. If this happens on many sites, check the date and time on this device.'],
+    other:['This page didn’t open','Something went wrong on the way to the site.'],
+    crash:['This page keeps stopping','It stopped twice, so Thimble didn’t open it again.']
+  }[k]||['This page didn’t open','Something went wrong on the way to the site.'];
+  if(k=='crash')document.title=T[0];   // R307: the tab in the menu says the same as the page
+  // R247 (R246-E2, E3): what this device knows about its connection decides the chips, the words and the extra button
+  var OK='<path d="M20 6 9 17l-5-5" stroke="#3DB89F" />',NO='<path d="M18 6 6 18" stroke="#AAAEB6" /><path d="m6 6 12 12" stroke="#AAAEB6" />',chips=[],net=null;
+  function chip(good,t){chips.push('<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(good?OK:NO)+'</svg>'+t+'</span>')}
+  var back='Thimble opens this page by itself when you’re back online.';
+  if(n=='air'){chip(0,'Aeroplane mode is on');T=['You’re not connected',back];net=['Network settings','air']}
+  else if(n=='wifioff'){chip(0,'Wi-Fi is off');T=['You’re not connected',back];net=['Wi-Fi settings','wifi']}
+  else if(n=='nowifi'){chip(0,'No Wi-Fi network');T=['You’re not connected',back];net=['Wi-Fi settings','wifi']}
+  else if(n=='portal'){chip(1,'Connected to Wi-Fi');chip(0,'It wants you to sign in');T=['This Wi-Fi wants you to sign in first','Hotels, trains and cafés often ask first.\nOnce you’re in, Thimble opens this page by itself.'];net=['Wi-Fi settings','wifi']}
+  else if(n=='noint'){chip(1,'Connected to Wi-Fi');chip(0,'No internet');T=['The internet isn’t reaching this device','The Wi-Fi works, but the internet behind it doesn’t.\nThimble opens this page by itself when it’s back.'];net=['Wi-Fi settings','wifi']}
+  else if(n=='ok'){
+    if(k=='refused'||k=='slow'){chip(1,'Your internet works');chip(0,'No answer from the site');T[1]=tries>=4?'It may be down for a while. Try again later.':'It may be down for a moment. Thimble keeps trying for a minute.'}
+    else if(k=='nosite'){chip(1,'Your internet works');chip(0,'No site at this address')}
+    else if(k=='crash'){chip(1,'Thimble is fine');chip(0,'The page stopped')}
+    else if(k=='offline'||k=='other'){k='other';chip(1,'Your internet works');T=['This page didn’t open','Something went wrong on the way to the site. Try again.']}
+  }
+  if(n!='ok'&&n!='?'&&k!='cert')k='offline';
+  document.getElementById('chips').innerHTML=chips.join('');
+  if(net){var nb=document.getElementById('net');nb.textContent=net[0];nb.hidden=false;nb.onclick=function(){location.href='https://thimble.local/settings?w='+net[1]}}
+  document.getElementById('pic').innerHTML=({offline:'<path d="M12 20h.01" /><path d="M8.5 16.429a5 5 0 0 1 7 0" /><path d="M5 12.859a10 10 0 0 1 5.17-2.69" /><path d="M19 12.859a10 10 0 0 0-2.007-1.523" /><path d="M2 8.82a15 15 0 0 1 4.177-2.643" /><path d="M22 8.82a15 15 0 0 0-11.288-3.764" /><path d="m2 2 20 20" />',nosite:'<path d="m13.5 8.5-5 5" /><path d="m8.5 8.5 5 5" /><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />',slow:'<path d="M5 22h14" /><path d="M5 2h14" /><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" /><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" />',refused:'<path d="m19 5 3-3" /><path d="m2 22 3-3" /><path d="M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z" /><path d="M7.5 13.5 10 11" /><path d="M10.5 16.5 13 14" /><path d="m12 6 6 6 2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0Z" />',cert:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="M12 8v4" /><path d="M12 16h.01" />',crash:'<circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" />',other:'<circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" />'})[k]||'';
+  // R252-B (Emre's pick): when not connected, Thimble's own mark with its signal lines gone faint
+  if(k=='offline'){document.querySelector('.mark').innerHTML='<svg viewBox="94.462 94.938 323.077 323.077" width="52" height="52" aria-hidden="true"><path d="M112.22 351 L118.83 256.41 A137.5 137.5 0 0 1 393.17 256.41 L399.78 351" fill="none" stroke="#AAAEB6" stroke-width="25" stroke-linecap="round" stroke-linejoin="round" opacity=".2"/><path d="M157.33 351 L163.73 259.55 A92.5 92.5 0 0 1 348.27 259.55 L354.67 351" fill="none" stroke="#AAAEB6" stroke-width="25" stroke-linecap="round" stroke-linejoin="round" opacity=".2"/><path d="M196.146 261.815 A60 60 0 0 1 256 206 A60 60 0 0 1 315.854 261.815 L324.769 389.314 A6.25 6.25 0 0 1 318.535 396 L193.465 396 A6.25 6.25 0 0 1 187.231 389.314 Z" fill="#6E737C"/><path d="M216.097 263.21 A40 40 0 0 1 256 226 A40 40 0 0 1 295.903 263.21 L297.029 279.314 A6.25 6.25 0 0 1 293.743 285.261 A80 80 0 0 1 256 294.723 A80 80 0 0 1 218.257 285.261 A6.25 6.25 0 0 1 214.971 279.314 Z" fill="#EFF0F2"/></svg>'}
+  // a site that can't be trusted: leaving is the big choice, not trying again
+  if(k=='cert'){var a=document.getElementById('again'),b=document.getElementById('back');a.className='side';b.className='main';document.getElementById('row').insertBefore(b,a)}
+  document.getElementById('h').textContent=T[0];document.getElementById('why').textContent=T[1];
+  // R272: Try again shows that it is trying (a spinner, at least half a second), and if it still fails the page says so
+  var again=document.getElementById('again');
+  again.onclick=function(){if(again.classList.contains('busy'))return;again.classList.add('busy');again.innerHTML='<span class="spin"></span>Trying…';
+    setTimeout(function(){location.href='https://thimble.local/retry?u='+encodeURIComponent(u)},450)};
+  if(+'__M__'>0){var p=document.createElement('p');p.className='again';p.textContent=k=='offline'?'Tried again just now · still not connected':'Tried again just now · it still didn’t open';
+    var w=document.getElementById('why');w.parentNode.insertBefore(p,w.nextSibling)}
+  document.getElementById('back').onclick=function(){location.href='https://thimble.local/back'};
+  if(k=='offline'){var gb=document.getElementById('game');gb.hidden=false;gb.onclick=function(){location.href='https://thimble.local/game?u='+encodeURIComponent(u)}}
+})();
+</script><script>
+/* R272 (Emre: "these screens should just allow a simple controller navigation (as well as work with direct touch ofc), make sure
+   these kinds of screens always work this way"): Thimble sends the D-pad and left stick here as arrow keys and A as Enter, so
+   the ring goes from button to button like a menu. The main button wears it from the start. A touch hides the ring. */
+(function(){var R=document.documentElement,cur=null;R.classList.add('kb');
+function btns(){return Array.prototype.filter.call(document.querySelectorAll('button,a[href]'),function(b){return !b.hidden&&b.offsetParent!==null})}
+function put(b){if(cur)cur.classList.remove('ring');cur=b;if(b){b.classList.add('ring');try{b.focus({preventScroll:true})}catch(e){}}}
+function dip(b){b.classList.add('press');setTimeout(function(){b.classList.remove('press')},160)}
+function first(){put(document.querySelector('button.main:not([hidden]),#back')||btns()[0]||null)}
+addEventListener('keydown',function(e){var k=e.key;
+  if(k==='Enter'){if(cur&&!cur.hidden){e.preventDefault();dip(cur);cur.click()}return}
+  if(k!=='ArrowLeft'&&k!=='ArrowRight'&&k!=='ArrowUp'&&k!=='ArrowDown')return;e.preventDefault();R.classList.add('kb');
+  var b=btns();if(!b.length)return;var i=b.indexOf(cur);if(i<0){first();return}
+  var r=b[i].getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,best=null,bd=1e9,side=k==='ArrowLeft'||k==='ArrowRight';
+  b.forEach(function(o,j){if(j===i)return;var q=o.getBoundingClientRect(),x=q.left+q.width/2-cx,y=q.top+q.height/2-cy;
+    if(!(k==='ArrowLeft'?x<-4:k==='ArrowRight'?x>4:k==='ArrowUp'?y<-4:y>4))return;var d=side?Math.abs(x)+Math.abs(y)*3:Math.abs(y)+Math.abs(x)*3;if(d<bd){bd=d;best=o}});
+  if(best)put(best)},true);
+addEventListener('pointerdown',function(e){R.classList.remove('kb');var b=e.target.closest&&e.target.closest('button');if(b)dip(b)},true);
+if(document.readyState==='loading')addEventListener('DOMContentLoaded',first);else first();})();
+</script></body></html>

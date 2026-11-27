@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Test: pictures in dark pages</title>
+<style>
+body{margin:0;background:#fff;color:#202124;font:14px Roboto,sans-serif;padding:12px 16px}
+h1{font-size:18px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 16px}
+.c{min-height:96px}.c b{display:block;font-size:12px;color:#5f6368;margin-top:4px}
+.bgl{width:150px;height:30px;background-repeat:no-repeat}
+.sprite{width:32px;height:32px;background-repeat:no-repeat;background-position:-32px 0}
+.bar{background:#f1f3f4;padding:6px;border-radius:8px}
+</style></head><body>
+<h1>Pictures in dark pages: each should read on the dark page, colours kept, photos and badges untouched</h1>
+<div class="grid" id="g"></div>
+<script>
+function cv(w,h,draw){var c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);return c.toDataURL('image/png')}
+function word(col,t,size){return function(x,w,h){x.font='500 '+size+'px Roboto,sans-serif';x.fillStyle=col;x.textBaseline='middle';x.fillText(t,4,h/2)}}
+var G=document.getElementById('g');
+function cell(label,el){var d=document.createElement('div');d.className='c';d.appendChild(el);var b=document.createElement('b');b.textContent=label;d.appendChild(b);G.appendChild(d)}
+function img(src,w,h){var i=new Image();i.src=src;i.width=w;i.height=h;return i}
+function bg(src,cls,size){var d=document.createElement('div');d.className=cls;d.style.backgroundImage='url('+src+')';if(size)d.style.backgroundSize=size;return d}
+var grey=cv(300,60,word('#5f6368','Google Maps',40));
+cell('1 grey word mark, picture: lifted',img(grey,150,30));
+cell('2 grey word mark, background (the Maps case): lifted',bg(grey,'bgl','150px 30px'));
+var sheet=cv(128,32,function(x){[['#202124',0],['#5f6368',32],['#1a73e8',64],['#ffffff',96]].forEach(function(p){x.fillStyle=p[0];x.beginPath();x.arc(p[1]+16,16,11,0,7);x.fill()})});
+cell('3 icon sheet, grey icon shown: lifted',bg(sheet,'sprite'));
+cell('4 colour letters + grey "Maps": only grey lifted',img(cv(300,60,function(x,w,h){x.font='500 40px Roboto,sans-serif';x.textBaseline='middle';var c=['#4285f4','#ea4335','#fbbc05','#4285f4','#34a853','#ea4335'],t='Google',X=4;for(var i=0;i<6;i++){x.fillStyle=c[i];x.fillText(t[i],X,h/2);X+=x.measureText(t[i]).width}x.fillStyle='#5f6368';x.fillText(' Maps',X,h/2)}),150,30));
+cell('5 navy logo: lifted, still blue',img(cv(300,60,word('#1a2b5c','NAVY BANK',40)),150,30));
+cell('6 black icon: lifted',img(cv(48,48,function(x){x.fillStyle='#000';x.fillRect(8,20,32,8);x.fillRect(20,8,8,32)}),32,32));
+cell('7 badge (dark words on white): untouched',img(cv(200,60,function(x){x.fillStyle='#fff';x.beginPath();x.roundRect(2,2,196,56,12);x.fill();x.fillStyle='#202124';x.font='500 30px Roboto';x.textBaseline='middle';x.fillText('Badge',40,30)}),100,30));
+cell('8 photo-like: untouched',img(cv(160,100,function(x,w,h){for(var i=0;i<w;i+=4)for(var j=0;j<h;j+=4){x.fillStyle='hsl('+((i*3+j*5)%360)+',40%,'+(25+((i*j)%50))+'%)';x.fillRect(i,j,4,4)}}),120,75));
+cell('9 dark disc with white symbol: untouched',img(cv(48,48,function(x){x.fillStyle='#3c4043';x.beginPath();x.arc(24,24,22,0,7);x.fill();x.fillStyle='#fff';x.fillRect(14,21,20,6)}),32,32));
+var s1=document.createElementNS('http://www.w3.org/2000/svg','svg');s1.setAttribute('viewBox','0 0 120 30');s1.setAttribute('width','150');s1.setAttribute('height','38');s1.innerHTML='<text x="2" y="22" font-size="22" fill="#5f6368" font-family="Roboto">Drawn mark</text>';
+cell('10 drawn (SVG) grey words: lifted',s1);
+var s2=document.createElementNS('http://www.w3.org/2000/svg','svg');s2.setAttribute('viewBox','0 0 48 24');s2.setAttribute('width','96');s2.setAttribute('height','48');s2.innerHTML='<circle cx="10" cy="12" r="9" fill="#ea4335"/><circle cx="30" cy="12" r="9" fill="#3c4043"/>';
+cell('11 drawn: red kept, dark grey lifted',s2);
+cell('12 light grey icon (reads already): untouched',img(cv(48,48,function(x){x.fillStyle='#dadce0';x.beginPath();x.arc(24,24,18,0,7);x.fill()}),32,32));
+var w=document.createElement('div');w.className='bar';w.appendChild(img(grey,150,30));
+cell('13 on a light bar (the bar goes dark): lifted',w);
+var s3=document.createElementNS('http://www.w3.org/2000/svg','svg');s3.setAttribute('viewBox','0 0 92 36');s3.setAttribute('width','92');s3.setAttribute('height','36');s3.innerHTML='<path fill="#e8eaf2" d="M4 6h22v6H12v6h12v6H12v8H4zM32 6h24v26H32zM40 12v14h8V12zM62 6h24v6H70v4h14v16H62v-6h16v-4H62z"/>';
+cell('14 drawn light grey letters (the Google case): kept light',s3);
+var s4=document.createElementNS('http://www.w3.org/2000/svg','svg');s4.setAttribute('viewBox','0 0 48 48');s4.setAttribute('width','64');s4.setAttribute('height','64');s4.innerHTML='<circle cx="24" cy="24" r="22" fill="#ffffff"/><rect x="12" y="21" width="24" height="6" fill="#202124"/>';
+cell('15 drawn white disc with dark symbol: symbol readable',s4);
+var b16=document.createElement('button');b16.style.cssText='background:#ffe500;border:0;border-radius:50%;width:56px;height:56px;padding:0';b16.innerHTML='<svg viewBox="-3 -3 30 30" width="30" height="30"><path fill-rule="evenodd" fill="#052962" d="M23 7V5H1v2zm0 6v-2H1v2zm0 6v-2H1v2z"/></svg>';
+cell('16 icon on a yellow button (the Guardian case): icon readable on the button',b16);
+var w17=document.createElement('div');w17.style.cssText='position:relative;width:200px;height:110px';w17.appendChild(img(cv(200,110,function(x){var g=x.createLinearGradient(0,0,200,110);g.addColorStop(0,'#f4f1e8');g.addColorStop(1,'#d9e6f2');x.fillStyle=g;x.fillRect(0,0,200,110)}),200,110));var t17=document.createElement('div');t17.textContent='1:39';t17.style.cssText='position:absolute;right:6px;top:6px;padding:2px 8px;background:rgba(0,0,0,.3);color:#fff;font:14px Roboto';w17.appendChild(t17);
+cell('17 video length on a bright photo: readable',w17);
+var w18=document.createElement('div');w18.style.cssText='background:oklch(0.97 0.01 250);color:oklch(0.28 0 0);padding:12px 16px;border-radius:8px;font:500 18px Roboto';w18.textContent='Box in oklch colours';
+cell('18 colours written as oklch (wien.gv.at): goes dark, words light',w18);
+var h19=document.createElement('div');h19.style.cssText='display:inline-flex;align-items:center;gap:8px;border:1px solid #888;border-radius:20px;padding:6px 14px;font:16px Roboto';var host19=document.createElement('span');h19.appendChild(host19);var sr19=host19.attachShadow({mode:'closed'});sr19.innerHTML='<svg width="0" height="0" style="position:absolute"><symbol id="ic" viewBox="0 0 24 24"><path d="M4 4h16v4H4zM4 10h16v4H4zM4 16h10v4H4z"/></symbol></svg><svg width="24" height="24" style="fill:currentColor"><use href="#ic"/></svg>';h19.appendChild(document.createTextNode('Amtswege'));
+cell('19 icon in a web component, drawn with use (wien.gv.at): readable',h19);
+var t20=document.createElement('span');t20.textContent='#10';t20.style.cssText='display:inline-block;background:#f5c518;color:#000;font:600 18px Roboto;padding:4px 10px;border-radius:4px';
+cell('20 black words on a gold tag (IMDb): readable',t20);
+var s21=document.createElementNS('http://www.w3.org/2000/svg','svg');s21.setAttribute('viewBox','0 0 24 24');s21.setAttribute('width','48');s21.setAttribute('height','48');s21.setAttribute('fill','currentColor');s21.style.color='#3c4043';s21.innerHTML='<path fill="none" d="M0 0h24v24H0V0z"/><path d="M10 4a6 6 0 104.5 10l5 5 1.5-1.5-5-5A6 6 0 0010 4zm0 2a4 4 0 110 8 4 4 0 010-8z"/>';
+cell('21 icon with an empty frame path (IMDb search): no grey square',s21);
+var h22=document.createElement('div');h22.style.cssText='background:#003b95;padding:12px 16px;border-radius:8px';var a22=document.createElement('a');a22.style.cssText='display:inline-block;filter:invert(100%) hue-rotate(180deg)';a22.innerHTML='<svg viewBox="0 0 120 24" width="96" height="19"><path fill="#fff" d="M2 2h20v20H2zM30 2h20v20H30zM58 2h20v20H58zM86 2h30v20H86z"/></svg>';h22.appendChild(a22);
+cell('22 white logo under an old invert fix (Booking): stays white',h22);
+var m23=document.createElement('span');m23.style.cssText='display:inline-block;width:40px;height:40px;background:#1a1a1a;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M12 2l3 7h7l-5.5 4.5 2 7.5L12 17l-6.5 4 2-7.5L2 9h7z%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M12 2l3 7h7l-5.5 4.5 2 7.5L12 17l-6.5 4 2-7.5L2 9h7z%27/%3E%3C/svg%3E") center/contain no-repeat';
+cell('23 star cut from a mask, dark fill (Booking stars): readable',m23);
+</script></body></html>

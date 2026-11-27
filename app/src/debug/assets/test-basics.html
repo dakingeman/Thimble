@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Browser basics test</title>
+<style>body{margin:0;background:#16171B;color:#EFF0F2;font:14px Roboto,sans-serif}
+.b{position:absolute;width:190px;height:44px;box-sizing:border-box;background:#272A2F;color:#EFF0F2;border:0;border-radius:10px;font:14px Roboto,sans-serif;text-align:center;line-height:44px;padding:0 8px;text-decoration:none;display:block}
+#log{position:absolute;left:16px;top:244px;width:800px;margin:0;font:13px/1.35 monospace;color:#AAAEB6;white-space:pre-wrap}</style></head><body>
+<script>
+var L=[];function log(s){L.push(s);document.getElementById('log').textContent=L.slice(-9).join('\n')}
+function at(el,c,r){el.style.left=(16+c*204)+'px';el.style.top=(16+r*56)+'px'}
+function btn(c,r,t,f){var b=document.createElement('button');b.className='b';b.textContent=t;b.onclick=f;at(b,c,r);document.body.appendChild(b);return b}
+function inp(c,r,html,ev){var d=document.createElement('div');d.innerHTML=html;var e=d.firstChild;e.className='b';at(e,c,r);e.addEventListener(ev||'change',function(){log(e.id+' -> '+(e.type=='file'?Array.from(e.files).map(function(f){return f.name+' '+f.size}).join(', '):(e.multiple?Array.from(e.selectedOptions).map(function(o){return o.value}).join('+'):e.value)))});document.body.appendChild(e)}
+document.write('<pre id="log">ready</pre>');
+btn(0,0,'alert',function(){alert('The save file was copied.');log('alert returned')});
+btn(1,0,'confirm',function(){log('confirm -> '+confirm('Delete this save file? This can not be undone.'))});
+btn(2,0,'prompt',function(){log('prompt -> '+JSON.stringify(prompt('Name your save','Slot 1')))});
+inp(3,0,'<select id="select"><option value="eu">Europe</option><option value="us">United States</option><option value="jp">Japan</option><optgroup label="Other"><option value="au">Australia</option><option value="br">Brazil</option><option value="kr" disabled>Korea (soon)</option></optgroup></select>');
+inp(0,1,'<select id="long">'+Array.from({length:60},function(_,i){return '<option value="'+(1970+i)+'">'+(1970+i)+'</option>'}).join('')+'</select>');
+inp(1,1,'<input id="date" type="date">');
+inp(2,1,'<input id="time" type="time">');
+inp(3,1,'<input id="file" type="file">');
+btn(0,2,'location',function(){navigator.geolocation.getCurrentPosition(function(p){log('geo ok')},function(e){log('geo -> error '+e.code+' '+e.message)},{timeout:4000})});
+btn(1,2,'notifications',function(){try{Notification.requestPermission().then(function(p){log('notif -> '+p)})}catch(e){log('notif -> '+e)}});
+var a=document.createElement('a');a.className='b';a.textContent='page that is not there';a.href='https://no-such-site-thimble-test.invalid/';at(a,2,2);document.body.appendChild(a);
+var a2=document.createElement('a');a2.className='b';a2.textContent='sign-in box (auth)';a2.href='https://httpbin.org/basic-auth/odin/portal';at(a2,3,2);document.body.appendChild(a2);
+inp(0,3,'<select id="multi" multiple><option value="a">Action</option><option value="p">Puzzle</option><option value="r">Racing</option></select>');
+inp(1,3,'<input id="color" type="color">');
+btn(2,3,'leave check on',function(){window.onbeforeunload=function(e){e.preventDefault();return 'x'};log('beforeunload on')});
+var a3=document.createElement('a');a3.className='b';a3.textContent='bad certificate';a3.href='https://expired.badssl.com/';at(a3,3,3);document.body.appendChild(a3);
+</script></body></html>

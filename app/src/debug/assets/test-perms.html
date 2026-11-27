@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Test: what sites may ask for</title>
+<style>body{background:#16171B;color:#EFF0F2;font:20px Roboto,sans-serif;padding:40px}button{font:20px Roboto;padding:16px 28px;margin:10px;border-radius:24px;border:0;background:#2B2E34;color:#EFF0F2}#out{color:#AAAEB6;margin-top:20px}</style>
+<h1>Test: what sites may ask for</h1>
+<p>Location is asked the moment this page opens (no press), so Thimble should only show a quiet note.</p>
+<button id="loc">Locate me</button><button id="mic">Use the microphone</button><button id="note">Send a notification</button>
+<div id="out">…</div>
+<script>
+const out=t=>document.getElementById('out').textContent=t;
+const geo=()=>navigator.geolocation.getCurrentPosition(p=>out('Location: '+p.coords.latitude.toFixed(2)+', '+p.coords.longitude.toFixed(2)),e=>out('Location refused: '+e.message));
+if(location.hash!=='#quiet') geo();
+document.getElementById('loc').onclick=geo;
+document.getElementById('mic').onclick=()=>navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{out('Microphone on');s.getTracks().forEach(t=>t.stop())},e=>out('Microphone refused: '+e.name));
+document.getElementById('note').onclick=()=>Notification.requestPermission().then(r=>{out('Notifications: '+r); if(r==='granted') new Notification('Hello from the test page',{body:'It works'})});
+</script>
