@@ -44,5 +44,9 @@ a{color:#8FC9BB}
 <p>Today most thimbles are made of metal or plastic, and quilters often prefer leather or soft rubber ones that bend with the finger. The shape has hardly changed in hundreds of years, which says a lot about how well the first makers understood the job.</p>
 <p>When you’ve finished the tour, this page closes by itself and you’re back where you started.</p>
 </article>
-</main></body>
+</main>
+<script>
+// R330: the tour's second practice tab, there to switch to, move and close
+if(new URLSearchParams(location.search).get('tab')==='2'){document.title='Practice tab 2';document.querySelector('h1').textContent='Practice tab 2';document.querySelector('.lead').textContent='A second tab to switch to, move and close. Nothing here is yours.';}
+</script></body>
 </html>

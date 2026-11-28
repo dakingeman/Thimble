@@ -1767,7 +1767,7 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
         if (shelf.visibility == View.VISIBLE || hist.visibility == View.VISIBLE || dlUp() || settings.visibility == View.VISIBLE || quick.visibility == View.VISIBLE || overlay.tuneOpen) {
             if (xDownAt != 0L || xNextAt != 0L) { xDownAt = 0L; xNextAt = 0L; pill.chain(0L, 0L) }; rsDownAt = 0L }
         if (rsDownAt != 0L && now - rsDownAt > 4000L) rsDownAt = 0L          // a press whose release got lost never blocks scrolling
-        if (rsDownAt != 0L && rsArmed && !rsHeld && now - rsDownAt >= HOLD) { rsHeld = true; markHere(); tick(); snd(Sounds.Cue.HOLD) }
+        if (rsDownAt != 0L && rsArmed && !rsHeld && now - rsDownAt >= HOLD) { rsHeld = true; markHere(); tourHit("mark"); tick(); snd(Sounds.Cue.HOLD) }
         if (xDownAt != 0L && xHeld && xNextAt != 0L && now >= xNextAt) { closeTabAt(page.tabIndex); tick(); xArm(now) }
         if (bDownAt != 0L && !bHeld && now - bDownAt >= HOLD) { bHeld = true; if (!page.goForward()) pill.showText("Nothing further forward"); tick() }
         if (xDownAt != 0L && !xHeld && now - xDownAt >= HOLD) {
@@ -1841,6 +1841,7 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
         selectCarried = true
         val g = page as? GeckoPage ?: return false
         val before = g.tabIndex; val n = g.moveTab(before, step)
+        if (n != before) tourHit("carry")
         if (n == before) {
             // R195: said inside the pill while the row stays in view (it used to swap the whole pill for a line of text)
             if (pill.carrying && pill.isShowing()) { pill.carryStop(step < 0); tick() } else pill.showText(if (step < 0) "This tab is already first" else "This tab is already last")
@@ -1897,6 +1898,7 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
     }
 
     private fun switchTab(step: Int) {
+        tourHit("switch")
         val g = page as? GeckoPage
         if (g != null) {
             // R134: LB and RB stay in the section you're in; the menu's LT and RT go between sections
@@ -2158,6 +2160,7 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
 
     /** A click on the right stick: straight to the top. With the stick pushed down while clicking: straight to the bottom. */
     private fun jump() {
+        tourHit("jump")
         val toBottom = ry > 0.5f
         val maxY = page.maxScrollY().toFloat()
         syncPos()
@@ -4433,9 +4436,10 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
         if (h > H) Log.w(TAG, "menu $kind is taller than the screen: $h > $H")
         left = left.coerceIn(m, max(m, W - w - m)); top = top.coerceAtMost(H - h - mv).coerceAtLeast(if (mv < m) mv else max(m, minTop))
         stageHost.addView(box, FrameLayout.LayoutParams(w, if (scrolls) h else WRAP_CONTENT).apply { leftMargin = left; topMargin = top })
-        if (oldBox != null) { oldBox.isEnabled = false; box.alpha = 0f
-            box.animate().alpha(1f).setDuration(Design.Motion.STANDARD).setInterpolator(Design.Motion.MOVE).start()
-            oldBox.animate().alpha(0f).setDuration(Design.Motion.STANDARD).setInterpolator(Design.Motion.MOVE).withEndAction { stageHost.removeView(oldBox) }.start() }
+        // R330 (measured on the Odin: both cards half see-through mid-fade, so the page showed through them): the new card is
+        // there whole from the first frame, and the old one fades away on top of it. The page never shows between two cards
+        if (oldBox != null) { oldBox.isEnabled = false; box.alpha = 1f; oldBox.bringToFront()
+            oldBox.animate().alpha(0f).setDuration(Design.Motion.FAST).setInterpolator(Design.Motion.LEAVE).withEndAction { stageHost.removeView(oldBox) }.start() }
         else if (!calm) { box.alpha = 0f; box.translationY = Design.Space.S * dp; box.animate().alpha(1f).translationY(0f).setDuration(Design.Motion.FAST).setInterpolator(Design.Motion.ARRIVE).start() }
         pop = Pop(kind, box, rows, owner, done)
         Log.i(TAG, "menu open: $kind, ${acts.size} lines")
@@ -5127,8 +5131,8 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
                 when (which) { 0 -> g.toggleBlocker(after); 1 -> g.toggleCookies(after); else -> g.toggleDark(after) }
             }
             override val version get() = appVersion()
-            override fun action(key: String, row: View) = if (key.startsWith("grp")) groupsAction(key, row) else backupAction(key, row)
-            override fun hint(key: String): String? = if (key.startsWith("grp")) groupsHint(key) else backupHint(key)
+            override fun action(key: String, row: View) = when { key.startsWith("grp") -> groupsAction(key, row); key in ABOUT_KEYS -> aboutAction(key); else -> backupAction(key, row) }
+            override fun hint(key: String): String? = when { key.startsWith("grp") -> groupsHint(key); key == "defbrowser" -> defaultHint(); else -> backupHint(key) }
             override fun title(key: String): String? = key.removePrefix("grp").toIntOrNull()?.let { settingsGroups().getOrNull(it)?.name }
             override fun group(i: Int): Pair<String, List<String>>? = settingsGroups().getOrNull(i)?.let { it.name to it.sites.toList() }
         }).apply { visibility = View.GONE }
@@ -5143,6 +5147,43 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
     private var rsReplace = 0
     private var bkBusy = false
     private val RQ_BACKUP = 2201
+    /** R330: back from Android's "default browser" question or its default apps list. */
+    private val RQ_ROLE = 2203
+    private val ABOUT_KEYS = setOf("code", "issue", "licences", "inlay", "defbrowser")
+    /** R330: the row B lands on when it leaves a page of rows of its own (a backup's contents, the licences). */
+    private var customFrom = "bk_restore"
+
+    /** R330: true when Android sends links from other apps to Thimble. */
+    private fun isDefaultBrowser(): Boolean = try {
+        getSystemService(android.app.role.RoleManager::class.java)?.let { it.isRoleAvailable(android.app.role.RoleManager.ROLE_BROWSER) && it.isRoleHeld(android.app.role.RoleManager.ROLE_BROWSER) } == true
+    } catch (_: Exception) { false }
+    private fun defaultHint() = if (isDefaultBrowser()) "Links from other apps open in Thimble" else "Links from other apps open in another browser"
+
+    /** R330: Settings › About's links, the licences page and Settings › Browsing › Default browser. */
+    private fun aboutAction(key: String) {
+        val link = when (key) { "code" -> "https://github.com/dakingeman/thimble"; "issue" -> "https://github.com/dakingeman/thimble/issues/new"; "inlay" -> "https://github.com/dakingeman/inlay"; else -> null }
+        if (link != null) { closeSettings(); if ((page as? GeckoPage)?.newTab(link) != true) page.load(link); return }
+        when (key) {
+            "licences" -> { customFrom = "licences"; settings.showItems("Licences", listOf(
+                SettingsPage.Item("", "Thimble", "Free and open source \u00b7 GPL 3.0", SettingsPage.INFO),
+                SettingsPage.Item("", "Firefox\u2019s engine", "GeckoView by Mozilla \u00b7 MPL 2.0", SettingsPage.INFO),
+                SettingsPage.Item("", "Add-ons", "uBlock Origin, I still don\u2019t care about cookies \u00b7 GPL 3.0. Dark Reader \u00b7 MIT", SettingsPage.INFO),
+                SettingsPage.Item("", "Also inside", "Readability by Mozilla, AndroidSVG \u00b7 Apache 2.0", SettingsPage.INFO),
+                SettingsPage.Item("", "Icons", "Lucide \u00b7 ISC licence. Button badges from Inlay \u00b7 GPL 3.0", SettingsPage.INFO)))
+                settings.rows.firstOrNull()?.let { choose(it) } ?: settings.tab().let { choose(it) }; settings.zoneChanged() }
+            "defbrowser" -> {
+                val rm = getSystemService(android.app.role.RoleManager::class.java)
+                try {
+                    if (rm != null && rm.isRoleAvailable(android.app.role.RoleManager.ROLE_BROWSER) && !rm.isRoleHeld(android.app.role.RoleManager.ROLE_BROWSER))
+                        startActivityForResult(rm.createRequestRoleIntent(android.app.role.RoleManager.ROLE_BROWSER), RQ_ROLE)
+                    else startActivityForResult(Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS), RQ_ROLE)
+                } catch (_: Exception) {
+                    try { startActivityForResult(Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS), RQ_ROLE) }
+                    catch (_: Exception) { showLabel("Android didn\u2019t open its list", "Settings \u203a Apps \u203a Default apps \u203a Browser app") }
+                }
+            }
+        }
+    }
     private val RQ_FILES = 2202
 
     private fun backupHint(key: String): String? = when {
@@ -5291,7 +5332,7 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
 
     /** Lights the row of [key] on the Settings page on show. */
     private fun settingsRow(key: String) { settings.rows.firstOrNull { (it.tag as? SettingsPage.Item)?.key == key }?.let { choose(it); settings.zoneChanged(); settingsHints() } }
-    private fun backupSectionBack() { settings.show(settings.section); settingsRow("bk_restore") }
+    private fun backupSectionBack() { val at = customFrom; customFrom = "bk_restore"; settings.show(settings.section); settingsRow(at) }
 
     /** Android's file picker: the way to a backup this install didn't make (after a reinstall, or from another device). */
     private fun pickBackupFile() {
@@ -5304,6 +5345,9 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == RQ_BACKUP && resultCode == RESULT_OK) data?.data?.let { restoreOpen(it) }
+        // R330: the Default browser row says the new state the moment you're back, and a note says it once
+        if (requestCode == RQ_ROLE) { if (settings.visibility == View.VISIBLE && !settings.custom) { settings.show(settings.section); settingsRow("defbrowser") }
+            if (isDefaultBrowser()) showLabel("Thimble is your default browser", "Links from other apps open here") }
         if (requestCode == RQ_FILES) { val done = filesDone; filesDone = null
             val uris = ArrayList<android.net.Uri>()
             if (resultCode == RESULT_OK) { data?.clipData?.let { c -> for (k in 0 until c.itemCount) c.getItemAt(k).uri?.let { uris.add(it) } }; if (uris.isEmpty()) data?.data?.let { uris.add(it) } }
@@ -5362,8 +5406,8 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
                 addView(text("Welcome to Thimble", Design.Type.HEADING, Look.TEXT, true), lp(WRAP_CONTENT, WRAP_CONTENT, Design.Space.M)) })
             addView(text("How would you like to start?", Design.Type.BODY, Look.MUTED), lp(WRAP_CONTENT, WRAP_CONTENT, 0f, Design.Space.M)) }
         popOpen("welcome", null, null, listOf(
-            PopAct(Glyph.ZAP, "Quick start", sub = "Your buttons, what’s blocked, dark pages", meta = "3 cards") { quickCard(0) },
-            PopAct(Glyph.GRAD, "Full tour", sub = "Try each thing yourself, one step at a time", meta = "about 2 min") { tourStart() }),
+            PopAct(Glyph.ZAP, "Quick start", sub = "Your buttons, what’s blocked, dark pages", meta = "3 cards", keep = true) { quickCard(0) },
+            PopAct(Glyph.GRAD, "Full tour", sub = "Try each thing yourself, one step at a time", meta = "about 3 min") { tourStart() }),
             android.graphics.Rect(), PopAt.CENTRE, header = head, minW = (WELCOME_W * dp).toInt(), footer = cardFoot("Skip", "Start"))
     }
     /** The card's two buttons for a finger: B's on the left, A's on the right (the controller's own A and B work as in any menu). */
@@ -5424,22 +5468,40 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
                         LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = (Design.Space.L * dp).toInt() }) },
                     lp(MATCH_PARENT, WRAP_CONTENT, 0f, if (n == 0) Design.Space.L else Design.Space.M)) } }
         val last = i == quickCards.lastIndex
-        popOpen("quick-$i", null, null, listOf(PopAct(if (last) Glyph.CHECK else Glyph.CHEVRON, if (last) "Done" else "Next") { if (!last) quickCard(i + 1) else pill.showText("Settings › About › Tour shows this again") }),
+        popOpen("quick-$i", null, null, // R330 (Emre: "a bad flicker in between the steps", back after R273): Next keeps the card open, so the next one is handed
+        // over in place. Before, the press closed the card first and the hand-over never happened: one empty frame between cards
+        listOf(PopAct(if (last) Glyph.CHECK else Glyph.CHEVRON, if (last) "Done" else "Next", keep = !last) { if (!last) quickCard(i + 1) else pill.showText("Settings › About › Tour shows this again") }),
             android.graphics.Rect(), PopAt.CENTRE, header = head, minW = (WELCOME_W * dp).toInt())
     }
 
-    /** A tour step: what to do (title), a short help line (sub), and for a step you only read, Select goes on. */
-    private class Step(val title: String, val sub: String, val info: Boolean = false)
+    /** A tour step: [id] (what ticks it off), what to do (title), a short help line (sub), and for a step you only read, Select goes on. */
+    private class Step(val id: String, val title: String, val sub: String, val info: Boolean = false)
+    /** R330 (Emre: the tour should teach closing tabs, the bumpers, moving tabs, marks and the jump, "nicely paced… super simple"):
+     *  eleven steps in three runs: the page, your tabs, the menu. One action each, the title is the action, the line under it
+     *  says what it's for in a few words. Measured on the Odin: every line stays on one line. */
     private val tourSteps = listOf(
-        Step("Move the pointer with {LS}", "Links light up as you pass over them"),
-        Step("Scroll with {RS}", "Click {RS} to jump to the top or the bottom"),
-        Step("Open the menu with {Y}", "Tabs, tools and settings.  {B} closes it"),
-        Step("Hold {A} on a link", "More choices, like opening it in a new tab.  {B} closes them"),
-        Step("Click {LS} to search", "Search the web or type an address.  {B} closes it"),
-        Step("Press {Y} and choose **Reader**", "Shows just the article, without the clutter"),
-        Step("Ads, trackers and cookie pop-ups are blocked", "Nothing to set up: it happens on every site", info = true),
-        Step("Bright sites turn dark", "Normal colours for one site:  {Y}  ›  **Page tools**  ›  **This site**", info = true),
-        Step("Press {Y} and then {LT} for private tabs", "Nothing is kept once you close them"))
+        Step("move", "Move the pointer with {LS}", "Links light up as you pass over them"),
+        Step("jump", "Scroll with {RS} and click it", "A click jumps to the top or the end"),
+        Step("mark", "Hold {RS} to mark this spot", "The page opens here next time"),
+        Step("hold", "Hold {A} on a link", "More choices, like a new tab.  {B} closes them"),
+        Step("search", "Click {LS} to search", "Search the web or type an address.  {B} closes it"),
+        Step("switch", "Press {RB}, then {LB} to come back", "That’s how you switch tabs"),
+        Step("carry", "Hold {SELECT} and press {LB} or {RB}", "Moves this tab along the row"),
+        Step("close", "Press {Y}, then hold {X} on a tab", "Try it on Practice tab 2"),
+        Step("reader", "Press {Y} and choose **Reader**", "Just the article, without the clutter"),
+        Step("private", "Press {Y}, then {LT} for private tabs", "Nothing is kept once you close them"),
+        Step("blocked", "Ads, trackers and cookie pop-ups are blocked", "Bright sites turn dark too. Nothing to set up", info = true))
+    /** R330: something the tour waits for has just happened ("jump", "mark", "switch", "carry", "close"). */
+    private fun tourHit(id: String) {
+        if (tourStep < 0 || tourSteps.getOrNull(tourStep)?.id != id) return
+        // the switch step ends back on the practice page, so the steps after it still have it to work on
+        if (id == "switch") { tourSwitched = true; return }
+        tourDid(tourStep)
+    }
+    private var tourSwitched = false
+    /** R330 (Emre: "highlight it for them"): when the menu opens on a step that needs one of its buttons, that button is
+     *  already chosen, so A does it. Once per step. */
+    private var tourAimed = -1
     /** The step on show (-1: no tour), and whether it has just ticked off. */
     private var tourStep = -1
     private var tourTicked = false
@@ -5503,8 +5565,10 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
 
     private fun tourStart() {
         popClose()
-        tourStep = 0; tourTicked = false; tourPush = 0f; tourReading = false; tourOwed = -1; tourHidden = false
-        if (!onTourPage()) page.newTab(tourUrl())
+        tourStep = 0; tourTicked = false; tourPush = 0f; tourReading = false; tourOwed = -1; tourHidden = false; tourAimed = -1; tourSwitched = false
+        // R330 (Emre: "i didnt see a second tour tab"): two practice tabs, the tour's and a second one beside it, so switching,
+        // moving and closing tabs never touch your own
+        if (!onTourPage()) { page.newTab(tourUrl().replace("tour.html", "tour.html?tab=2")); (page as? GeckoPage)?.let { g -> g.newTab(tourUrl()); g.moveTab(g.tabIndex, -1) } }
         tourShow(true)
         Log.i(TAG, "tour: start")
     }
@@ -5582,6 +5646,8 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
         tourStep = -1; tourReading = false; tourOwed = -1; Log.i(TAG, "tour: end")
         tourRiseTo(Design.Space.XL * dp, 0f, Design.Motion.STANDARD) { if (tourStep < 0) tourBar.visibility = View.GONE }
         val g = page as? GeckoPage ?: return
+        // both practice tabs go (the second may already have been closed in the tour)
+        for (i in g.tabCount - 1 downTo 0) if (g.tabUrl(i)?.contains("/tour.html") == true && i != g.tabIndex) g.closeTabAt(i, remember = false)
         if (onTourPage()) { g.closeTabAt(g.tabIndex, remember = false); showTabs() }
     }
     /** Every frame: the bar steps aside for the menu and the other panels, sits above a note, and watches for the step's action. */
@@ -5599,15 +5665,17 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
         tourBar.translationY = tourRise - above
         // a step done while the bar was hidden ticks off a moment after it's back
         if (!hide && tourOwed >= 0 && now - tourShownAt > TOUR_OWED) { val n = tourOwed; tourOwed = -1; tourDid(n) }
-        when (tourStep) {
-            0 -> if (!hide && hypot(lx, ly) > 0.5f) { tourPush += dt; if (tourPush > 0.35f) tourDid(0) }
-            1 -> if (!hide && hypot(rx, ry) > 0.5f) { tourPush += dt; if (tourPush > 0.35f) tourDid(1) }
-            2 -> if (shelf.visibility == View.VISIBLE) tourDid(2)
-            3 -> if (pop?.kind == "link" || pop?.kind == "media") tourDid(3)
-            4 -> if (quick.visibility == View.VISIBLE) tourDid(4)
-            5 -> if (!tourTicked) { if (!tourReading && inReader() && !hide) { tourReading = true; tourReader() } else if (tourReading && !inReader()) { tourReading = false; tourDid(5) } }
-            8 -> if ((shelf.visibility == View.VISIBLE && menuPrivate) || (page as? GeckoPage)?.isPrivate == true) tourDid(8)
+        val n = tourStep
+        when (tourSteps.getOrNull(n)?.id) {
+            "move" -> if (!hide && hypot(lx, ly) > 0.5f) { tourPush += dt; if (tourPush > 0.35f) tourDid(n) }
+            "hold" -> if (pop?.kind == "link" || pop?.kind == "media") tourDid(n)
+            "search" -> if (quick.visibility == View.VISIBLE) tourDid(n)
+            "switch" -> if (tourSwitched && onTourPage() && page.url?.contains("tab=2") != true) tourDid(n)
+            "reader" -> if (!tourTicked) { if (!tourReading && inReader() && !hide) { tourReading = true; tourReader() } else if (tourReading && !inReader()) { tourReading = false; tourDid(n) } }
+            "private" -> if ((shelf.visibility == View.VISIBLE && menuPrivate) || (page as? GeckoPage)?.isPrivate == true) tourDid(n)
         }
+        // the menu just opened on the Reader step: Reader is already chosen
+        if (shelf.visibility == View.VISIBLE && tourAimed != n && tourSteps.getOrNull(n)?.id == "reader" && ::rdChip.isInitialized && rdChip.visibility == View.VISIBLE) { tourAimed = n; choose(rdChip) }
     }
     /** During the tour: Select goes on from a step you only read, and B on the practice page ends the tour. */
     private fun tourKey(code: Int, down: Boolean): Boolean {
@@ -8202,7 +8270,7 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
             if (menuResting) { (f?.tag as? String)?.takeIf { it.startsWith("rest") }?.removePrefix("rest")?.toIntOrNull()?.let { restClose(it) } }
             else if ((f?.tag as? String)?.startsWith("sec") == true) Unit          // R236: a section chip or + never closes the tab you're on
             else { val i = (f?.tag as? String)?.removePrefix("tab")?.toIntOrNull() ?: page.tabIndex
-            closeTabAt(i); fillShelf(0L); choose(homeSpot()) }
+            closeTabAt(i); tourHit("close"); fillShelf(0L); choose(homeSpot()) }
         }
         if (settings.visibility == View.VISIBLE) {      // R126: Settings owns the controller while it is open
             shelfDirections(now, ::settingsMove)

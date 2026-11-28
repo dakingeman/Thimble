@@ -44,7 +44,12 @@ class SettingsPage(context: Context, private val host: Host) : FrameLayout(conte
                /** R138: a row that only applies sometimes (Open with: Switch-style buttons only). */
                val shown: () -> Boolean = { true },
                /** R222: CHIPS rows: what's never in (drawn with a cross after the ticked [options]). */
-               val never: List<String> = emptyList())
+               val never: List<String> = emptyList(),
+               /** R330: a picture at the row's start (Settings › About › Also by Emre: the other app's icon). */
+               val icon: Int = 0,
+               /** R330 (Emre: "the others should have those icons you showed"): a small icon at the row's end instead of the
+                *  A button: a link out, or a way into a page of its own. A on the row still does it. */
+               val trail: Int = -1)
     /** [groups] (R223): the first row of each group of rows, and the group's small heading. LT and RT jump between them. */
     class Section(val name: String, val glyph: Int, val items: List<Item>, val note: String = "", val groups: Map<String, String> = emptyMap())
 
@@ -58,6 +63,9 @@ class SettingsPage(context: Context, private val host: Host) : FrameLayout(conte
             // R149: like other browsers, your tabs come back; the tab you were on opens unless you'd rather start fresh
             // R310 (Emre: "we can start tidying things up"): every hint the gist in one line (measured on the Odin), and the rows
             // in groups that say what they're about: find sits with pages, the two app rows have their own group
+            // R330 (Emre: "a simple way for users to make thimble their default browser", like Inlay's keyboard row): Android's
+            // own question; once Thimble is the default, A opens Android's default apps list to change it back
+            Item("defbrowser", "Default browser", "", ACTION, value = "Choose"),
             Item("open", "When Thimble opens", "Your tabs always come back. Start page adds a new one", CHOICE, listOf("Where I left off", "Start page")),
             Item("search", "Search with", "For anything you type that isn\u2019t an address", CHOICE, listOf("DuckDuckGo", "Startpage", "Brave Search", "Google")),
             Item("suggest", "Search suggestions", "From your tabs, history and search. Never in private tabs", CHOICE, listOf("On", "Off")),
@@ -83,7 +91,7 @@ class SettingsPage(context: Context, private val host: Host) : FrameLayout(conte
             Item("grp7", "", "", ACTION, value = "Add", shown = { host.group(7) != null }),
             Item("grp_add", "New group", "", ACTION, value = "Make"),
             Item("notes", "Notes from Thimble", "What Thimble kept out, or needs from you", CHOICE, listOf("All", "Only questions", "Off"))
-        ), groups = mapOf("open" to "Start and search", "pagesize" to "Pages", "applinks" to "Apps and files", "rest" to "Tabs", "grp0" to "Groups", "notes" to "Notes")),
+        ), groups = mapOf("defbrowser" to "Start and search", "pagesize" to "Pages", "applinks" to "Apps and files", "rest" to "Tabs", "grp0" to "Groups", "notes" to "Notes")),
         Section("Controls", GAMEPAD, listOf(
             // R138: like Inlay. Automatic goes by the controller's maker; the badges everywhere follow this
             Item("icons", "Button icons", "Automatic reads your controller. The Odin gets Xbox buttons", CHOICE, listOf("Automatic", "Xbox", "PlayStation", "Switch")),
@@ -135,22 +143,18 @@ class SettingsPage(context: Context, private val host: Host) : FrameLayout(conte
             Item("bk_what", "What goes in", "", CHIPS, listOf("Tabs", "Settings", "History", "Start page", "Downloads list", "Page marks", "Page fixes"), never = listOf("Private tabs", "Sign-ins", "Passwords")),
             Item("bk_restore", "Restore a backup", "Pick one, then choose what comes back", ACTION, value = "Choose"),
         ), groups = mapOf("bk_save" to "Saving", "bk_restore" to "Restoring")),
+        // R330 (Emre: "this is how about mes should be done"): the app at the top, what you do here, the other app as a card,
+        // the licences on their own page, and who made it as one quiet line at the bottom
         Section("About", INFO_G, listOf(
-            Item("", "Thimble", "A browser made for controllers", INFO, value = host.version),
             // R286 (Emre: "1. A")
             Item("updcheck", "Tell me about new versions", "Asks GitHub once a day. Nothing else is sent", TOGGLE, count = 2),
             // R272 (R264): the welcome card again, to take the quick start or the full tour
             Item("tour", "Tour", "The quick start or the full tour, again", ACTION, value = "Start"),
-            Item("", "Who made it", "Claude wrote the code. Emre directed, designed and tested it", INFO),
-            // R328-A (Emre: "1. A"): Thimble's own code is GPL 3.0, the same as Inlay
-            Item("", "Licence", "Free and open source · GPL 3.0", INFO),
-            Item("", "Inlay", "A keyboard for controllers, from the same workshop", INFO),
-            Item("", "Firefox’s engine", "GeckoView by Mozilla · MPL 2.0", INFO),
-            Item("", "Icons", "Lucide · ISC licence. Button badges from Inlay", INFO),
-            Item("", "Add-ons", "uBlock Origin, cookies add-on · GPL 3.0. Dark Reader · MIT", INFO),
-            // R244 (launch audit): two more things Thimble carries were not credited
-            Item("", "Also inside", "Readability by Mozilla, AndroidSVG · Apache 2.0", INFO)
-        ))
+            Item("code", "Code and changes", "github.com/dakingeman/thimble", ACTION, trail = Glyph.OUT),
+            Item("issue", "Report a problem", "Opens a new issue on GitHub", ACTION, trail = Glyph.OUT),
+            Item("licences", "Licences", "Thimble is GPL 3.0. Firefox\u2019s engine, add-ons and icons", ACTION, trail = Glyph.CHEVRON),
+            Item("inlay", "Inlay", "A keyboard you type on with your controller", ACTION, trail = Glyph.OUT, icon = R.drawable.about_inlay),
+        ), note = "Made by Emre. Code written by Claude, Anthropic\u2019s AI. Free and open source.", groups = mapOf("inlay" to "Also by Emre"))
     )
 
     var section = 0; private set
@@ -168,6 +172,8 @@ class SettingsPage(context: Context, private val host: Host) : FrameLayout(conte
     private val scroll: GlideV
     private val tabs = ArrayList<LinearLayout>()
     private val title: TextView
+    /** R330: About's own heading: Thimble's icon, name, what it is and the version. */
+    private lateinit var aboutTop: View
     private val foot: TextView
 
     init {
@@ -224,6 +230,7 @@ class SettingsPage(context: Context, private val host: Host) : FrameLayout(conte
             rightCol = this
             orientation = LinearLayout.VERTICAL
             addView(title, LinearLayout.LayoutParams(MATCH_PARENT, (HEAD_H * dp).toInt()).apply { marginStart = (Design.Space.L * dp).toInt() })
+            addView(aboutHead().apply { visibility = View.GONE; aboutTop = this }, LinearLayout.LayoutParams(MATCH_PARENT, (HEAD_H * dp).toInt()).apply { marginStart = (Design.Space.L * dp).toInt() })
             addView(scroll, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f).apply { topMargin = (Design.Space.L * dp).toInt() })
         }
         addView(LinearLayout(context).apply {
@@ -263,6 +270,10 @@ class SettingsPage(context: Context, private val host: Host) : FrameLayout(conte
         val s = Section(heading, 0, items, note)
         title.text = s.name
         list.removeAllViews(); rows.clear(); groupStarts.clear()
+        // R330 (Emre: the scrolled list "cuts the top of the thimble logo"): About's app header takes the heading's place and stays
+        // put; only the rows under it scroll
+        val about = !custom && heading == "About"
+        title.visibility = if (about) View.GONE else View.VISIBLE; aboutTop.visibility = if (about) View.VISIBLE else View.GONE
         // R139: every row is built; one that doesn't apply right now is only hidden, so showing it later moves nothing else
         var waiting: String? = null
         for (it in s.items) {
@@ -299,6 +310,23 @@ class SettingsPage(context: Context, private val host: Host) : FrameLayout(conte
             (t.findViewWithTag<TextView>("t")).setTextColor(if (on) Look.TEXT else Look.MUTED)
             (t.findViewWithTag<Glyph>("g")).apply { color = if (on) Look.PINE_TEXT else Look.MUTED; invalidate() }
         }
+    }
+
+    /** R330: About's top: Thimble's icon, its name and what it is, and the version in a small pill. Words only, never chosen. */
+    private fun aboutHead(): View = LinearLayout(context).apply {
+        orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+        setPadding(0, 0, (Design.Space.L * dp).toInt(), 0)
+        addView(android.widget.ImageView(context).apply { setImageDrawable(context.applicationInfo.loadIcon(context.packageManager)) },
+            LinearLayout.LayoutParams((HEAD_ICON * dp).toInt(), (HEAD_ICON * dp).toInt()))
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(text("Thimble", Design.Type.HEADING, Look.TEXT, true))
+            addView(text("A browser made for controllers", Design.Type.BODY, Look.MUTED), LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = (Design.Space.XS * dp).toInt() })
+        }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = (Design.Space.L * dp).toInt() })
+        if (host.version.isNotEmpty()) addView(text("Version ${host.version}", Design.Type.BODY, Look.MUTED).apply {
+            gravity = Gravity.CENTER; setPadding((Design.Space.M * dp).toInt(), 0, (Design.Space.M * dp).toInt(), 0)
+            background = android.graphics.drawable.GradientDrawable().apply { setColor(Look.SURFACE); cornerRadius = Design.Corner.pill(PILL_H) * dp }
+        }, LinearLayout.LayoutParams(WRAP_CONTENT, (PILL_H * dp).toInt()).apply { marginStart = (Design.Space.L * dp).toInt() })
     }
 
     /** R223: where LT ([step] -1) or RT (+1) goes from the row [from]: the next group's first row, or back to this group's
@@ -376,8 +404,12 @@ class SettingsPage(context: Context, private val host: Host) : FrameLayout(conte
                 // R244: never wider than the column: a choice with more options than fit shows the chosen one and its neighbours
                 addView(ctl, LinearLayout.LayoutParams(ctl.want().coerceAtMost(room.toInt().coerceAtLeast((SWITCH_W * dp).toInt())), (CTL_H * dp).toInt()).apply { topMargin = (Design.Space.M * dp).toInt() })
             } else {
+                if (it.icon != 0) addView(android.widget.ImageView(context).apply { setImageResource(it.icon) },
+                    LinearLayout.LayoutParams((ROW_ICON * dp).toInt(), (ROW_ICON * dp).toInt()).apply { marginEnd = (Design.Space.L * dp).toInt() })
                 addView(words, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-                if (it.kind != INFO || it.value.isNotEmpty()) addView(ctl, LinearLayout.LayoutParams(ctl.want(), (CTL_H * dp).toInt()).apply { marginStart = (Design.Space.XL * dp).toInt() })
+                if (it.trail >= 0) addView(Glyph(context, it.trail).apply { color = Look.MUTED },
+                    LinearLayout.LayoutParams((Design.Size.ICON_S * dp).toInt(), (Design.Size.ICON_S * dp).toInt()).apply { marginStart = (Design.Space.XL * dp).toInt() })
+                else if (it.kind != INFO || it.value.isNotEmpty()) addView(ctl, LinearLayout.LayoutParams(ctl.want(), (CTL_H * dp).toInt()).apply { marginStart = (Design.Space.XL * dp).toInt() })
             }
         }
     }
@@ -594,6 +626,8 @@ class SettingsPage(context: Context, private val host: Host) : FrameLayout(conte
     companion object {
         /** R303: the gap between the steps' bars and their count. */
         const val STEPS_GAP = Design.Space.L
+        /** R330: About's own sizes: the app icon at the top, the version pill, the other app's icon in its row. */
+        const val HEAD_ICON = Design.Size.CONTROL; const val PILL_H = 32f; const val ROW_ICON = 48f
         const val CHOICE = 0; const val STEPS = 1; const val TOGGLE = 2; const val SWATCH = 3; const val INFO = 4; const val ADDON = 5; const val ACTION = 6; const val CHIPS = 7
         /** R222: a chip in a CHIPS row (24 high, a pill). */
         const val CHIP_H = Design.Size.ICON

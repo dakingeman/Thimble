@@ -180,6 +180,7 @@ class Glyph(context: Context, private val kind: Int) : View(context) {
         const val GRAD = 47         // R272: the welcome card's Full tour (Lucide "graduation-cap")
         const val BUG = 48          // R295: the crash note's bug, made from the thimble's thumb (Logo.bugBody)
         const val VOLUME = 49       // R303: Settings › Sound and vibration (Lucide "volume-2")
+        const val OUT = 50          // R330: Settings › About, a link that opens on GitHub (Lucide "external-link")
 
         /** R102-C: Lucide icons (lucide.dev, ISC licence), 24-unit grid, drawn at line 2.25 with round ends like the logo. */
         private val lucide: Map<Int, android.graphics.Path> by lazy { (mapOf(
@@ -221,6 +222,7 @@ class Glyph(context: Context, private val kind: Int) : View(context) {
             TRANSLATE to "m5 8 6 6|m4 14 6-6 2-3|M2 5h12|M7 2h1|m22 22-5-10-5 10|M14 18h6",
             PIPETTE to "m12 9-8.414 8.414A2 2 0 0 0 3 18.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 3.828 21h1.344a2 2 0 0 0 1.414-.586L15 12|m18 9 .4.4a1 1 0 1 1-3 3l-3.8-3.8a1 1 0 1 1 3-3l.4.4 3.4-3.4a1 1 0 1 1 3 3z|m2 22 .414-.414",
             BACKUP to "M3 3h18a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z|M4 8v11a2 2 0 0 0 2 2h2|M20 8v11a2 2 0 0 1-2 2h-2|M9 15l3-3 3 3|M12 12v9",
+            OUT to "M15 3h6v6|M10 14 21 3|M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6",
             VOLUME to "M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z|M16 9a5 5 0 0 1 0 6|M19.364 18.364a9 9 0 0 0 0-12.728",
             BOOK to "M12 7v14|M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z",
             ZAP to "M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z",
