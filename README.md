@@ -16,16 +16,14 @@
 </p>
 
 <p align="center">
-  <a href="#install">Install</a> · <a href="#features">Features</a> · <a href="#controls">Controls</a> · <a href="#privacy">Privacy</a> · <a href="#questions">Questions</a> · <a href="#tested-on">Tested on</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="../../issues/new">Report a problem</a>
+  <a href="#install">Install</a> · <a href="#features">Features</a> · <a href="#controls">Controls</a> · <a href="#privacy">Privacy</a> · <a href="#questions">Questions</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="../../issues/new">Report a problem</a>
 </p>
 
 <br>
 
-**Thimble is a free, open-source web browser for Android handhelds that you use with the controller.** Move the pointer with the left stick, scroll with the right, press A to open things, and never reach for the touchscreen. It's made for handhelds like the AYN Odin, Retroid Pocket and Anbernic, and works on any 64-bit Android device with a gamepad.
+**Thimble is a web browser for Android handhelds, made to be used with the controller.** Move the pointer with the left stick, scroll with the right, press A to open. No touchscreen needed.
 
-It runs on Firefox's engine with uBlock Origin built in, so ads, trackers, pop-ups and cookie banners stay out from the first page. The name comes from the thimble that guards your thumb: you browse with your thumbs, Thimble keeps the messy parts of the web away.
-
-Free and open source. No ads, no account, no tracking.
+It runs on Firefox's engine with uBlock Origin built in, so ads, trackers, pop-ups and cookie banners stay out from the first page. Made for handhelds like the AYN Odin, Retroid Pocket and Anbernic, it works on any 64-bit Android device with a gamepad. Free and open source, with no ads, no account and no tracking.
 
 <p align="center"><img src="docs/images/feature-01-wikis-without-junk.png" alt="Ads, trackers and cookie pop-ups kept out"></p>
 
@@ -80,24 +78,16 @@ Free and open source. No ads, no account, no tracking.
 
 | Feature | What it does |
 |-|-|
-| **Made for the controller** | The left stick moves a pointer that catches links (Magnetic), jumps from link to link (Hop) or moves freely (Free). The right stick scrolls, and stops the moment you let go. Every press shows its result straight away. |
-| **Ads and trackers stay out** | uBlock Origin is built in and on. Cookie banners close themselves, pop-up windows are kept out, and a short note tells you what Thimble did. You can turn it off for one site. |
-| **Private by default** | Firefox's own protections are on too: each site keeps its own cookies, the secure version of a site opens first, tracking tags are taken off links, and known fingerprinters and crypto miners are blocked. See [Privacy](#privacy). |
-| **Dark pages** | Bright websites turn dark and soft on the eyes, sites with their own dark look keep it, and nothing flashes white while a page loads. If one part of a page looks wrong, you can fix its colours. |
-| **Tabs that look after themselves** | Tabs you haven't touched in a while rest to save memory and battery, and come back where you left them. Sites can sort themselves into groups, and you can make your own groups with icons. Nothing closes for good without you. |
-| **One menu for everything** | Y opens the menu: the address, your tabs and groups, search and the page's tools. LB and RB switch tabs anywhere. Hold Y for Settings, hold Start for every button. |
-| **Quick search and find** | Press the left stick for quick search: type to search the web in a new tab, with suggestions from your tabs, history and search, or find words on the page you're on. |
-| **Downloads that make sense** | See what's downloading and how long is left, open a file straight from the list, and save pictures and video files from a page. On GitHub release pages, Thimble picks the right app file for your device and tells you whether it updates an app you have. |
-| **Reader view** | Just the text of an article, in a size and look you choose. |
-| **Snip** | Hide a part of a page you never want to see again, like a sticky banner, and Thimble remembers it for that site. |
-| **Screenshots** | What you see, the whole page from top to bottom, or just one part. |
-| **Page marks** | Hold the right stick to mark a spot; the page opens there next time. |
-| **Translate pages** | Pages in other languages can be translated on your device. |
-| **Made to fit** | Thimble sizes itself to your device's memory and screen, works on wide, 4:3 and phone screens, and has a pure black look for OLED screens. |
+| **Made for the controller** | The left stick moves a pointer that catches links, jumps from link to link, or moves freely. The right stick scrolls and stops the moment you let go. A soft sound and a short buzz confirm each press. |
+| **Ads and trackers stay out** | uBlock Origin is built in and on, cookie banners close themselves and pop-up windows are kept out. Firefox's own tracking protections are on too. See [Privacy](#privacy). |
+| **Dark pages** | Bright sites turn dark, sites with their own dark look keep it, and nothing flashes white while a page loads. |
+| **One menu for everything** | Y opens the address, your tabs and groups, search and the page's tools. LB and RB switch tabs anywhere. Press the left stick to search or to find words on the page. |
+| **Tabs that look after themselves** | Tabs you haven't used in a while rest to save memory and battery, then come back where you left them. Sites can sort themselves into groups, or make your own. |
+| **Downloads, and the right APK** | See what's downloading and how long is left. On GitHub release pages, Thimble picks the app file made for your device and tells you if it updates an app you have. |
+| **Tools for the page** | Reader view, translation on your device, Snip to hide a part of a site for good, page marks, and screenshots of the whole page. |
+| **Made to fit** | Sizes itself to your device's screen and memory. Works on wide, 4:3 and phone screens, with a pure black look for OLED. |
 | **Back up and restore** | One file with your tabs, groups and settings. Passwords and sign-ins are never in it. |
-| **Quiet sounds** | A soft sound and a short buzz as you move and choose. One press, one sound. Turn them down or off in Settings. |
-| **Thread the needle** | When you're offline, the "not connected" page has a small game. You'll find another way in too. |
-| **Works with Inlay** | Thimble works with any keyboard, and fits best with [Inlay](https://github.com/dakingeman/inlay), the controller keyboard from the same workshop. |
+| **Works with Inlay** | Any keyboard works. [Inlay](https://github.com/dakingeman/inlay), a keyboard made for controllers, fits best. |
 
 ## Controls
 
@@ -137,7 +127,7 @@ Thimble keeps no passwords itself. Private tabs leave nothing behind, and get no
 
 ### Which handhelds does it work on?
 
-Anything with Android 10 or newer, a 64-bit chip (arm64) and built-in controls or a gamepad. It's tested on the AYN Odin 2 Portal. Other handhelds should work; if yours doesn't, please [open an issue](../../issues/new) with the model and Android version.
+Anything with Android 10 or newer, a 64-bit chip (arm64) and built-in controls or a gamepad. Thimble 1.0 is tested on the AYN Odin 2 Portal (Android 13). Other handhelds should work; if yours doesn't, please [open an issue](../../issues/new) with the model and Android version.
 
 ### Can I still use the touchscreen?
 
@@ -158,12 +148,6 @@ About 110 MB, and most of that is Firefox's engine. It's the same engine as Fire
 ### Is it really free?
 
 Yes. No ads, no in-app purchases, no account. The code is open source under GPL-3.0.
-
-## Tested on
-
-| Device | Android | Result |
-|-|-|-|
-| AYN Odin 2 Portal | 13 | Everything tested |
 
 ## Credits
 
