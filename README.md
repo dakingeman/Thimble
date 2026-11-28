@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="#install">Install</a> · <a href="#features">Features</a> · <a href="#controls">Controls</a> · <a href="#privacy">Privacy</a> · <a href="#questions">Questions</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="../../issues/new">Report a problem</a>
+  <a href="#screenshots">Screenshots</a> · <a href="#install">Install</a> · <a href="#features">Features</a> · <a href="#controls">Controls</a> · <a href="#privacy">Privacy</a> · <a href="#questions">Questions</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="../../issues/new">Report a problem</a>
 </p>
 
 <br>
@@ -58,6 +58,34 @@ It runs on Firefox's engine with uBlock Origin built in, so ads, trackers, pop-u
 <p align="center"><img src="docs/images/feature-14-plenty-more.png" alt="Plenty more tucked in"></p>
 
 </details>
+
+## Screenshots
+
+Straight from an AYN Odin 2 Portal, nothing edited.
+
+<p align="center">
+  <img src="docs/images/shots/shot-1-blocking-off.png" alt="Eurogamer with protection off: a full-screen cookie wall" width="49%">
+  <img src="docs/images/shots/shot-2-blocking-on.png" alt="Eurogamer in Thimble: the article, no wall" width="49%">
+  <br><sub>Eurogamer with Thimble's protection off, then on</sub>
+</p>
+
+<p align="center">
+  <img src="docs/images/shots/shot-3-dark-off.png" alt="PCGamingWiki in its own bright look" width="49%">
+  <img src="docs/images/shots/shot-4-dark-on.png" alt="PCGamingWiki turned dark by Thimble" width="49%">
+  <br><sub>PCGamingWiki as the site draws it, then in Thimble's dark mode</sub>
+</p>
+
+<p align="center">
+  <img src="docs/images/shots/shot-5-snip-pick.png" alt="Snip picking the orange notice bar" width="49%">
+  <img src="docs/images/shots/shot-6-snip-done.png" alt="The page with the notice bar gone" width="49%">
+  <br><sub>Snip: point at a part of the page, press A, and it stays gone</sub>
+</p>
+
+<p align="center">
+  <img src="docs/images/shots/shot-7-apk.png" alt="A GitHub release page with Thimble offering the right APK" width="49%">
+  <img src="docs/images/shots/shot-8-reader.png" alt="An article in reader view" width="49%">
+  <br><sub>The right APK on a GitHub release page, and reader view</sub>
+</p>
 
 ## Install
 
@@ -156,7 +184,13 @@ Yes. No ads, no in-app purchases, no account. The code is open source under GPL-
 - [Readability](https://github.com/mozilla/readability) by Mozilla and [AndroidSVG](https://github.com/BigBadaboom/androidsvg) (Apache 2.0). Icons from [Lucide](https://lucide.dev) (ISC).
 - Thanks to forevernolv, Thimble's first tester, who found more in fifteen minutes than I did in a week.
 
-Claude (Anthropic's AI) wrote the code. I came up with the idea, designed it, directed it and tested it on my AYN Odin 2 Portal.
+## Who made this
+
+I'm Emre, and I don't write code. I want to say that plainly: every line of Thimble was written by Claude, Anthropic's AI. My part was the idea, deciding how it should look and feel, and testing it on my AYN Odin 2 Portal, over and over, until it felt right.
+
+I'm sharing it to give something back to the community. There's no catch and nothing is for sale.
+
+Since I can't read the code myself, I can't promise it's flawless, and I can only test it on my own device. If something goes wrong on yours, please [open an issue](../../issues/new) and tell me what happened. If you can read code, improvements are very welcome.
 
 ## Licence
 

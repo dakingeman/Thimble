@@ -11,7 +11,7 @@ local.properties
 
 # Logs and screenshots from test runs
 *.log
-shots/
+/shots/
 
 # Signing keys never go on GitHub
 *.jks
