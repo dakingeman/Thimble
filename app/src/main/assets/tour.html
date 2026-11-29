@@ -4,29 +4,53 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Practice page</title>
-<!-- R272 (R264, the full tour): a calm page to try each step on. Links to hold A on, a long article for scrolling and for
-     reader view. Nothing here is sent anywhere. -->
+<meta name="darkreader-lock">
+<title>Practice 1 · The thimble</title>
+<!-- R272 (R264, the full tour): pages to try each step on. Nothing here is sent anywhere.
+     R364-B (Emre's pick: "super well designed and premium"): two different kinds of page, so the two practice tabs are easy to tell
+     apart, in the tab and in the menu. Tab 1 is an article (links to hold A on, a long read for scrolling, marks and reader view);
+     tab 2 (tour.html?tab=2) is a stitch sampler to switch to, move and close. Colours, corners and the thimble's shapes from the brand kit. -->
 <style>
-:root{--base:#16171B;--card:#272A2F;--text:#EFF0F2;--muted:#AAAEB6;--pine:#1F9E86;--pine-text:#3DB89F;--edge:rgba(255,255,255,.08)}
+:root{--base:#16171B;--card:#272A2F;--raised:#32353C;--text:#EFF0F2;--muted:#AAAEB6;--faint:#3A3D44;--pine:#1F9E86;--pine-text:#3DB89F;--ink:#111216}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--base);color:var(--text);font:18px/1.6 Roboto,"Noto Sans",system-ui,sans-serif}
-main{max-width:860px;margin:0 auto;padding:40px 32px 160px}
-.kicker{font-size:14px;font-weight:600;letter-spacing:.04em;color:var(--pine-text);margin:0 0 8px}
-h1{font-size:34px;line-height:1.2;font-weight:600;margin:0 0 12px}
-.lead{color:var(--muted);margin:0 0 32px}
-h2{font-size:22px;line-height:1.3;font-weight:600;margin:40px 0 14px}
+html,body{margin:0;background:var(--base);color:var(--text);font:16px/1.6 Roboto,"Noto Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:784px;margin:0 auto;padding:24px 24px 120px}
+.kick{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--pine-text);margin:0}
+.num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:11px;background:var(--pine);color:var(--ink);font-weight:700;font-size:13px}
+h1{font-size:30px;line-height:1.2;font-weight:600;margin:8px 0 6px;letter-spacing:-.01em}
+.lead{color:var(--muted);margin:0 0 20px;font-size:15px}
+h2{font-size:20px;line-height:1.3;font-weight:600;margin:32px 0 12px}
+/* tab 1: the article */
+.feature{position:relative;overflow:hidden;height:136px;border-radius:24px;background:var(--card);padding:24px 28px;margin:0 0 8px}
+.feature b{display:block;max-width:58%;font-size:21px;line-height:1.25;font-weight:600;margin:0 0 6px}
+.feature span{display:block;max-width:58%;color:var(--muted);font-size:14px}
+.feature svg{position:absolute;right:36px;bottom:-62px;height:200px;width:auto}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.tile{display:flex;flex-direction:column;gap:4px;min-height:84px;padding:16px 18px;border-radius:16px;background:var(--card);border:1px solid var(--edge);color:var(--text);text-decoration:none;font-weight:600}
-.tile span{font-weight:400;font-size:15px;color:var(--muted)}
-article p{margin:0 0 18px}
-a{color:#8FC9BB}
+.tile{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:68px;padding:12px 16px;border-radius:16px;background:var(--card);color:var(--text);text-decoration:none;font-weight:600;font-size:15px;line-height:1.35}
+.tile span{font-weight:400;font-size:13px;color:var(--muted)}
+article p{margin:0 0 16px;color:#DCDEE2}
+blockquote{margin:24px 0;padding:4px 0 4px 20px;border-left:3px solid var(--pine);font-size:19px;line-height:1.45;color:var(--text)}
+/* tab 2: the sampler */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.st{display:flex;flex-direction:column;gap:8px;padding:16px 18px 14px;border-radius:20px;background:var(--card);color:var(--text);text-decoration:none}
+.st svg{display:block;width:100%;height:52px}
+.st b{font-size:15px;font-weight:600;line-height:1.3}
+.st span{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+.two .one,.one-only{display:block}.two .one-only{display:none}.sampler{display:none}.two .sampler{display:block}
 </style>
 </head>
 <body><main>
-<p class="kicker">Thimble tour</p>
-<h1>Practice page</h1>
-<p class="lead">Try each step of the tour here. The bar at the bottom says what to do next and ticks off what you’ve done.</p>
+
+<div class="one-only">
+<p class="kick"><span class="num">1</span>Practice tab · An article</p>
+<h1>The thimble, a short history</h1>
+<p class="lead">A long read to scroll, mark and open in reader view.</p>
+
+<div class="feature">
+  <b>Five hundred years on one fingertip</b>
+  <span>From bronze rings to porcelain keepsakes</span>
+  <svg viewBox="94.462 94.938 323.077 323.077" aria-hidden="true"><g transform="translate(0 0.00)"><path d="M112.22 351.00 L118.83 256.41 A137.5 137.5 0 0 1 393.17 256.41 L399.78 351.00" fill="none" stroke="#3A3D44" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"></path><path d="M157.33 351.00 L163.73 259.55 A92.5 92.5 0 0 1 348.27 259.55 L354.67 351.00" fill="none" stroke="#3A3D44" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"></path><g><g transform="translate(256 266) scale(1.00) translate(-256 -266)"><path d="M196.146 261.815 A60 60 0 0 1 256 206 A60 60 0 0 1 315.854 261.815 L324.769 389.314 A6.25 6.25 0 0 1 318.535 396 L193.465 396 A6.25 6.25 0 0 1 187.231 389.314 Z" fill="#1F9E86"></path><path d="M216.097 263.21 A40 40 0 0 1 256 226 A40 40 0 0 1 295.903 263.21 L297.029 279.314 A6.25 6.25 0 0 1 293.743 285.261 A80 80 0 0 1 256 294.723 A80 80 0 0 1 218.257 285.261 A6.25 6.25 0 0 1 214.971 279.314 Z" fill="#EFF0F2"></path></g></g></g></svg>
+</div>
 
 <h2>Links to try</h2>
 <div class="tiles">
@@ -36,17 +60,37 @@ a{color:#8FC9BB}
 </div>
 
 <article>
-<h2>A short history of the thimble</h2>
+<h2>A cap for the finger that pushes</h2>
 <p>For as long as people have sewn, they have looked for a way to push a needle through cloth without pushing it into their own finger. The thimble is the answer they kept coming back to: a small, hard cap that sits on the fingertip and takes the pressure of the needle.</p>
-<p>The oldest thimbles were simple rings of leather, bone or bronze. Over the centuries they became cups with a closed top, covered in tiny dimples that catch the end of the needle so it doesn’t slip. Brass thimbles were made in great numbers in workshops across Europe, and later in silver, porcelain and steel.</p>
-<p>A thimble is a quiet tool. It doesn’t do the sewing for you, it simply lets your hand do what it was already trying to do, safely and without strain. That is the idea behind this browser too: the web as it is, made comfortable to use with the controller in your hands.</p>
+<p>The oldest thimbles were simple rings of leather, bone or bronze. Over the centuries they became cups with a closed top, covered in tiny dimples that catch the end of the needle so it doesn’t slip.</p>
+<h2>Made by the thousand</h2>
+<p>Brass thimbles were made in great numbers in workshops across Europe, and later in silver, porcelain and steel. Each new material changed who could own one: brass for every sewing basket, silver for gifts, porcelain for the shelf.</p>
+<blockquote>A thimble doesn’t do the sewing for you. It lets your hand do what it was already trying to do.</blockquote>
+<p>That is the idea behind this browser too: the web as it is, made comfortable to use with the controller in your hands.</p>
+<h2>Something to keep</h2>
 <p>Thimbles also became something to collect. Many towns, events and museums made their own, painted or engraved, and people kept them in small cabinets and display shelves. Some collections hold thousands of them, each one a little record of where and when it was made.</p>
 <p>Today most thimbles are made of metal or plastic, and quilters often prefer leather or soft rubber ones that bend with the finger. The shape has hardly changed in hundreds of years, which says a lot about how well the first makers understood the job.</p>
-<p>When you’ve finished the tour, this page closes by itself and you’re back where you started.</p>
+<p>When you’ve finished the tour, these practice tabs close by themselves and you’re back where you started.</p>
 </article>
+</div>
+
+<div class="sampler">
+<p class="kick"><span class="num">2</span>Practice tab · A sampler</p>
+<h1>Six stitches worth knowing</h1>
+<p class="lead">A second tab to switch to, move and close. Nothing here is yours.</p>
+<div class="grid">
+  <a class="st" href="https://en.wikipedia.org/wiki/Running_stitch"><svg viewBox="0 0 166 60" aria-hidden="true"><path d="M6 30 H160" stroke="#3A3D44" stroke-width="2" stroke-dasharray="2 6" fill="none"/><path d="M12 30 H36 M52 30 H76 M92 30 H116 M132 30 H154" fill="none" stroke="#3DB89F" stroke-width="5" stroke-linecap="round"/></svg><b>Running stitch<span>Quick and simple</span></b></a>
+  <a class="st" href="https://en.wikipedia.org/wiki/Backstitch"><svg viewBox="0 0 166 60" aria-hidden="true"><path d="M6 30 H160" stroke="#3A3D44" stroke-width="2" stroke-dasharray="2 6" fill="none"/><path d="M12 30 H38 M46 30 H72 M80 30 H106 M114 30 H140 M148 30 H154" fill="none" stroke="#3DB89F" stroke-width="5" stroke-linecap="round"/></svg><b>Backstitch<span>The strong one</span></b></a>
+  <a class="st" href="https://en.wikipedia.org/wiki/Cross-stitch"><svg viewBox="0 0 166 60" aria-hidden="true"><path d="M6 30 H160" stroke="#3A3D44" stroke-width="2" stroke-dasharray="2 6" fill="none"/><path d="M18 16 L42 44 M42 16 L18 44 M71 16 L95 44 M95 16 L71 44 M124 16 L148 44 M148 16 L124 44" fill="none" stroke="#3DB89F" stroke-width="5" stroke-linecap="round"/></svg><b>Cross-stitch<span>Pictures in little x’s</span></b></a>
+  <a class="st" href="https://en.wikipedia.org/wiki/Chain_stitch"><svg viewBox="0 0 166 60" aria-hidden="true"><path d="M6 30 H160" stroke="#3A3D44" stroke-width="2" stroke-dasharray="2 6" fill="none"/><path d="M14 30 C22 12 46 12 50 30 C46 48 22 48 14 30 M58 30 C66 12 90 12 94 30 C90 48 66 48 58 30 M102 30 C110 12 134 12 138 30 C134 48 110 48 102 30" fill="none" stroke="#3DB89F" stroke-width="5" stroke-linecap="round"/></svg><b>Chain stitch<span>Loops that hold hands</span></b></a>
+  <a class="st" href="https://en.wikipedia.org/wiki/Zigzag_stitch"><svg viewBox="0 0 166 60" aria-hidden="true"><path d="M6 30 H160" stroke="#3A3D44" stroke-width="2" stroke-dasharray="2 6" fill="none"/><path d="M12 44 L32 16 L52 44 L72 16 L92 44 L112 16 L132 44 L152 16" fill="none" stroke="#3DB89F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Zigzag<span>Stretches with the cloth</span></b></a>
+  <a class="st" href="https://en.wikipedia.org/wiki/Blanket_stitch"><svg viewBox="0 0 166 60" aria-hidden="true"><path d="M6 30 H160" stroke="#3A3D44" stroke-width="2" stroke-dasharray="2 6" fill="none"/><path d="M12 46 H154 M26 46 V16 M56 46 V16 M86 46 V16 M116 46 V16 M146 46 V16" fill="none" stroke="#3DB89F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Blanket stitch<span>For neat edges</span></b></a>
+</div>
+</div>
+
 </main>
 <script>
-// R330: the tour's second practice tab, there to switch to, move and close
-if(new URLSearchParams(location.search).get('tab')==='2'){document.title='Practice tab 2';document.querySelector('h1').textContent='Practice tab 2';document.querySelector('.lead').textContent='A second tab to switch to, move and close. Nothing here is yours.';}
+// R330: the tour's second practice tab, there to switch to, move and close. R364-B: it is the sampler.
+if(new URLSearchParams(location.search).get('tab')==='2'){document.body.classList.add('two');document.title='Practice 2 · Stitches';}
 </script></body>
 </html>

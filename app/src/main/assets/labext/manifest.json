@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Browser Lab steering",
-  "version": "1.96",
+  "version": "1.97",
   "description": "Lets Browser Lab see where links are on the page. Test app only.",
   "browser_specific_settings": {
     "gecko": {

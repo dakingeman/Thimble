@@ -1338,6 +1338,8 @@ class GeckoPage(private val context: Context, private val events: Page.Events, b
      *  which must not count as opening the page (it sent a marked page to its mark). */
     @Volatile var downloadStartedAt = 0L
     private val tabPrefs by lazy { context.getSharedPreferences("tabs", Context.MODE_PRIVATE) }
+    /** R366: "Forget history each time Thimble starts" also forgets the tabs you closed (they were history by another name). */
+    fun forgetClosed() { closed.clear(); try { tabPrefs.edit().putString("closed", "[]").apply() } catch (_: Exception) { } }
     /** R150: whether this launch will open on a web page (not a start page), so the launch cover can be plain graphite. */
     /** R153: the address of the tab Thimble will open on (Where I left off), or null. */
     fun resumeUrl(): String? = try {
@@ -1354,6 +1356,9 @@ class GeckoPage(private val context: Context, private val events: Page.Events, b
     val ready get() = restored
     private fun keepTabsSoon() { if (!restored) return; main.removeCallbacks(keepTabsRun); main.postDelayed(keepTabsRun, 1500L) }
     private fun isStartUrl(u: String?) = u != null && u.startsWith("http://127.0.0.1") && u.contains("start.html")
+    /** R364: Thimble's own pages (the game, the tour) are served on a port that changes each start, so a tab left on one comes back
+     *  as the start page instead of an empty page (lab 533: a tab closed on the game came back blank). */
+    private fun isOwnPage(u: String?) = u != null && u.startsWith("http://127.0.0.1:") && Regex("^http://127\\.0\\.0\\.1:\\d+/[a-z0-9_.-]+\\.html").containsMatchIn(u)
 
     /** Writes your tabs down (never private ones): the address, the name, and the engine's own record of its pages and place.
      *  A start page is kept as "start" (its address changes every launch). */
@@ -1365,10 +1370,10 @@ class GeckoPage(private val context: Context, private val events: Page.Events, b
         own.forEach { t ->
             val u = LocalServer.realUrl(t.url?.takeUnless { it == "about:blank" && t.want != null } ?: t.want)
             val reader = LocalServer.isReader(t.url)       // R231: a tab in reader view comes back as its article
-            val o = JSONObject().put("u", if (isStartUrl(u)) "start" else (u ?: "start")).put("t", t.title.ifEmpty { t.hint }).put("a", t.usedAt)
+            val o = JSONObject().put("u", if (isStartUrl(u) || isOwnPage(u)) "start" else (u ?: "start")).put("t", t.title.ifEmpty { t.hint }).put("a", t.usedAt)
             if (t.kept) o.put("k", 1)
             t.group?.let { o.put("gr", it) }
-            if (!isStartUrl(u) && !reader) t.state?.let { st -> try { o.put("s", st.toString()) } catch (_: Exception) { } }
+            if (!isStartUrl(u) && !isOwnPage(u) && !reader) t.state?.let { st -> try { o.put("s", st.toString()) } catch (_: Exception) { } }
             a.put(o)
         }
         val curOwn = own.indexOf(tab).let { if (it >= 0) it else own.size - 1 }

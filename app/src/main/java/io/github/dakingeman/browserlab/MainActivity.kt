@@ -471,7 +471,9 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
         // Android itself (it uses that key to hand focus to something) and the press does nothing.
         page.view.requestFocus()
         // R126: Settings that act from the start: tracker blocking, and a fresh history when that is asked for
-        if (tune["wipe"] == 1) try { history.clear() } catch (_: Exception) { }
+        // R366 (Emre: clearing should really clear): a fresh history also empties the start page's "Pick up where you left off" cards
+        // and Recently closed, which still showed where you had been. Your open tabs stay.
+        if (tune["wipe"] == 1) try { history.clear(); getSharedPreferences("recent", MODE_PRIVATE).edit().putString("list", "[]").apply(); (page as? GeckoPage)?.forgetClosed() } catch (_: Exception) { }
         applyTracking()
         if (page is GeckoPage) playedLogo = true          // the launch cover plays the logo; the start page shows it still
         // R150: opening straight onto the tab you were on: the cover is plain graphite (no start page outline, no logo) and
@@ -1647,6 +1649,8 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
                 KeyEvent.KEYCODE_DPAD_UP -> menuKey(Dir.UP, down, ::shelfMove)
                 KeyEvent.KEYCODE_DPAD_DOWN -> menuKey(Dir.DOWN, down, ::shelfMove)
                 KeyEvent.KEYCODE_BUTTON_X -> if (down) { menuXAt = SystemClock.uptimeMillis(); menuXHeld = false } else if (menuXAt != 0L) {
+                    // R364: let go while a tab's close ring is showing: nothing happens (the hold is called off, no new tab)
+                    if (!menuXHeld && tabRing != null) { tabRingOff(); menuXHeld = true }
                     if (!menuXHeld) { if (secRing != null) { fillShelf(0L); hints.show("menu") } else if (menuResting) { menuResting = false; fillShelf(0L); choose(homeSpot()); hints.show("menu") } else if (menuPrivate) (page as? GeckoPage)?.let { menuPrivateTab(it) } else menuNewTab() }
                     menuXAt = 0L }
                 // R150: on a tab card a hold opens its menu (like a file in Downloads); a tap opens the tab, as you let go
@@ -2458,6 +2462,14 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
     private lateinit var secScroll: GlideH
     private lateinit var toolsMark: ProtectionMark
     private var secRing: XRing? = null
+    private var tabRing: CloseBar? = null; private var tabRingCard: View? = null; private var tabRingSite: CharSequence? = null
+    /** R365-B: the hold-X line on a tab card goes, and the card's words, brightness and close mark come back. */
+    private fun tabRingOff() { val r = tabRing ?: return; val c = tabRingCard as? FrameLayout; tabRing = null; tabRingCard = null
+        (r.parent as? android.view.ViewGroup)?.removeView(r)
+        if (c != null) { c.clipToOutline = false; for (k in 0 until c.childCount) c.getChildAt(k).alpha = 1f
+            c.findViewWithTag<View>("cardx")?.alpha = if (c.hasFocus() || c.isFocused) 1f else 0.5f
+            tabRingSite?.let { t -> c.findViewWithTag<TextView>("cardsite")?.text = t } }
+        tabRingSite = null }
     private var duskLine: View? = null
     private fun privateLine() {
         val dusk = (page as? GeckoPage)?.isPrivate == true
@@ -5487,7 +5499,7 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
         Step("search", "Click {LS} to search", "Search the web or type an address.  {B} closes it"),
         Step("switch", "Press {RB}, then {LB} to come back", "That’s how you switch tabs"),
         Step("carry", "Hold {SELECT} and press {LB} or {RB}", "Moves this tab along the row"),
-        Step("close", "Press {Y}, then hold {X} on a tab", "Try it on Practice tab 2"),
+        Step("close", "Press {Y}, then hold {X} on a tab", "Try it on Practice 2"),
         Step("reader", "Press {Y} and choose **Reader**", "Just the article, without the clutter"),
         Step("private", "Press {Y}, then {LT} for private tabs", "Nothing is kept once you close them"),
         Step("blocked", "Ads, trackers and cookie pop-ups are blocked", "Bright sites turn dark too. Nothing to set up", info = true))
@@ -6093,9 +6105,13 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
         val gone = history.list("", 5000).filter { it.id in ids }
         if (gone.isEmpty()) return
         gone.forEach { history.remove(it.id) }
+        // R366: a page you take out of History leaves the start page's cards too; Undo brings both back
+        val goneUrls = gone.map { it.url }.toSet(); val recentBefore = getSharedPreferences("recent", MODE_PRIVATE).getString("list", "[]")
+        recent().filter { it.first !in goneUrls }.let { keep -> if (keep.size != recent().size) { val a = org.json.JSONArray(); keep.forEach { (k, t) -> a.put(JSONObject().put("u", k).put("t", t)) }
+            getSharedPreferences("recent", MODE_PRIVATE).edit().putString("list", a.toString()).apply() } }
         val title = if (gone.size == 1) "Removed 1 page" else "Removed ${gone.size} pages"
         postNote(Note("hist-gone", "${SystemClock.uptimeMillis()}", title, site ?: gone.maxByOrNull { it.at }!!.let { it.host.ifBlank { it.title } }, question = true, yes = "Undo", no = "Keep removed", oneTap = true, glyph = Glyph.HISTORY) { yes ->
-            if (yes) { history.restore(gone); if (hist.visibility == View.VISIBLE) fillHistory(backTo ?: "h${gone.maxByOrNull { it.at }?.id}") } })      // undo: back where you were, on what came back
+            if (yes) { history.restore(gone); getSharedPreferences("recent", MODE_PRIVATE).edit().putString("list", recentBefore).apply(); if (hist.visibility == View.VISIBLE) fillHistory(backTo ?: "h${gone.maxByOrNull { it.at }?.id}") } })      // undo: back where you were, on what came back
         fillHistory()
     }
 
@@ -7610,7 +7626,7 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
                                 background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(if (menuPrivate) Look.DUSK_TEXT else Look.PINE_TEXT) }
                             }, FrameLayout.LayoutParams((7 / gs * dp).toInt(), (7 / gs * dp).toInt(), Gravity.CENTER))
                         }, LinearLayout.LayoutParams((iconDp * dp).toInt(), (Design.Size.ICON_XS * dp).toInt()))
-                        addView(text(shortSite(site), siteSp, Look.MUTED).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }, lp(WRAP_CONTENT, WRAP_CONTENT, 8f))
+                        addView(text(shortSite(site), siteSp, Look.MUTED).apply { tag = "cardsite"; maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }, lp(WRAP_CONTENT, WRAP_CONTENT, 8f))
                         // R234 (R233-D3): a kept tab says so on its card with a small pin, like a translated one
                         if (g != null && g.tabKept(i)) addView(Glyph(this@MainActivity, Glyph.PIN).apply { color = Look.MUTED; contentDescription = "Kept" },
                             LinearLayout.LayoutParams((Design.Type.CAPTION * dp).toInt(), (Design.Type.CAPTION * dp).toInt()).apply { marginStart = (Design.Space.S * dp).toInt() })
@@ -7629,7 +7645,7 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
                 } else addView(body, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
                 // a close mark for touch (the controller uses hold X): quiet until the card is chosen
                 val x = Glyph(this@MainActivity, Glyph.CLOSE).apply {
-                    color = Look.MUTED; isClickable = true; isFocusable = false; contentDescription = "Close tab"; alpha = 0.5f
+                    tag = "cardx"; color = Look.MUTED; isClickable = true; isFocusable = false; contentDescription = "Close tab"; alpha = 0.5f
                     val pad = ((Design.Size.TILE - Design.Size.ICON_XS) * dp / 2f).toInt(); setPadding(pad, pad, pad, pad)
                     setOnClickListener { closeTabAt(i); fillShelf(0L) }
                 }
@@ -7928,9 +7944,11 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
         val w = overlay.width.toFloat(); val h = overlay.height.toFloat()
         val now = SystemClock.uptimeMillis()
         if (Lab.on) Log.i(TAG, "A down: ready=${ready(now, w, h)} typing=$typing fade=${overlay.restFade} frame=${overlay.shape?.frame} mode=$mode focus=$focus at ${px.toInt()},${py.toInt()} pageFocus=${page.view.hasFocus()}")
-        if (!ready(now, w, h) && !typing) { wake(now, w, h); return }      // hidden: the first press only brings it back, nothing is opened blind
+        // R364: in Free the pointer is hidden over the start page's thimble on purpose, so a press there is a real press (hold to play)
+        val onQuiet = mode == Mode.FREE && overlay.quiet
+        if (!onQuiet && !ready(now, w, h) && !typing) { wake(now, w, h); return }      // hidden: the first press only brings it back, nothing is opened blind
         // R279: the free ring faded early (Pointer hides: Instantly or 1 s) and no link is lit: this press only brings it back
-        if (!typing && overlay.restFade < 0.5f && (overlay.shape?.frame ?: 0f) < 0.5f) { use(now); restFade = 1f; overlay.restFade = 1f; return }
+        if (!onQuiet && !typing && overlay.restFade < 0.5f && (overlay.shape?.frame ?: 0f) < 0.5f) { use(now); restFade = 1f; overlay.restFade = 1f; return }
         use(now)
         if (!page.view.hasFocus()) { pageTakesFocus(); if (!page.view.requestFocus()) Log.i(TAG, "page refused focus") }      // the engine must have Android's focus, or a text box can't open the keyboard (R95 bug)
         // A on a slider takes hold of it (a tap there would jump it to the middle); A again lets go
@@ -8264,7 +8282,25 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
             else if ((f?.tag as? String)?.startsWith("secG") == true) groupMenuOpen((f.tag as String).removePrefix("secG"))
             else (f?.tag as? String)?.removePrefix("tab")?.toIntOrNull()?.let { if (tabPicking) tabPickMenu(it) else tabMenuOpen(it) }
         }
-        if (shelf.visibility == View.VISIBLE && menuXAt != 0L && !menuXHeld && now - menuXAt >= HOLD) {   // hold X in the menu: close the tab card you are on
+        // R364 (Emre: holding X on a tab "should have a visual feedback that they are deleting the tab", not on a quick press): after a
+        // moment the card's close mark turns into the X ring and fills, the same ring a section shows (R134), and the card dims with it.
+        // Let go early and both go back; when it's full the tab closes.
+        val tabF = if (shelf.visibility == View.VISIBLE && menuXAt != 0L && !menuXHeld && !menuResting && !tabPicking) shelf.findFocus()?.takeIf { (it.tag as? String)?.let { t -> t.startsWith("tab") && t.removePrefix("tab").toIntOrNull() != null } == true } else null
+        if (tabF != null && now - menuXAt >= TAB_RING_FROM) {
+            val k = ((now - menuXAt - TAB_RING_FROM).toFloat() / (TAB_HOLD - TAB_RING_FROM)).coerceIn(0f, 1f)
+            val card = tabF as? FrameLayout
+            if (card != null && (tabRing == null || tabRingCard !== card)) { tabRingOff()
+                val inset = (Look.RING * dp).toInt()
+                card.clipToOutline = true          // the line follows the card's rounded corners
+                tabRing = CloseBar(this).also { b -> card.addView(b, FrameLayout.LayoutParams(MATCH_PARENT, inset, Gravity.BOTTOM).apply { bottomMargin = inset; leftMargin = inset; rightMargin = inset }) }
+                tabRingCard = card
+                card.findViewWithTag<TextView>("cardsite")?.let { t -> tabRingSite = t.text; t.text = "Closing…" }
+                card.findViewWithTag<View>("cardx")?.alpha = 1f }
+            tabRing?.progress = k
+            if (card != null) for (c in 0 until card.childCount) card.getChildAt(c).let { v -> if (v !== tabRing && v.tag != "cardx") v.alpha = 1f - 0.35f * k }
+        } else if (tabRing != null && (menuXAt == 0L || tabF == null)) tabRingOff()
+        if (shelf.visibility == View.VISIBLE && menuXAt != 0L && !menuXHeld && now - menuXAt >= (if (tabF != null) TAB_HOLD else HOLD)) {   // hold X in the menu: close the tab card you are on
+            tabRingOff()
             menuXHeld = true; tick()
             val f = shelf.findFocus()
             if (menuResting) { (f?.tag as? String)?.takeIf { it.startsWith("rest") }?.removePrefix("rest")?.toIntOrNull()?.let { restClose(it) } }
@@ -8581,12 +8617,17 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
         val ringIn = tune.ringAfter.let { it == 0L || now - lastUseAt < it }
         restFade = if (ringIn) 1f else max(0f, restFade - dt / 0.18f)
         overlay.restFade = restFade
+        // R364 (Emre: still the square highlight and no wiggle in his Thimble, which steers in Free): in Free nothing is ever lit, so the
+        // thimble was only told about in Magnetic. Under the pointer in Free it now gets no hover outline and does its own wiggle and glow.
+        // R364-2B (Emre: hide the pointer there too, "seamless and never glitchy"): the ring melts away over it the way it leaves a
+        // lit link in Magnetic (the same morph), and comes back the moment the pointer moves off.
+        val quietU = if (mode == Mode.FREE && !stale && on && lit < 0 && pageShows()) Steering.under(boxes, px, py).takeIf { it >= 0 && targets[it].kind == QUIET } ?: -1 else -1
         // one outline: the frame around the lit link, else the pointer ring. Morph makes it flow from one to the other.
         val want: Shape?; val wantId: Long
         if (lit >= 0) {
             val b = boxes[lit]; val g = SteerOverlay.OUT_GAP * dp
             want = Shape(b.l - g, b.t - g, b.r + g, b.b + g, SteerOverlay.FRAME_R * dp, 1f); wantId = targets[lit].box.l.roundToInt() * 100003L + targets[lit].box.t.roundToInt()
-        } else if (mode != Mode.HOP && on && pageShows()) {
+        } else if (mode != Mode.HOP && on && pageShows() && quietU < 0) {
             val r = tune.pointerRadius * dp * (if (aDown) 0.75f else 1f)
             want = Shape(px - r, py - r, px + r, py + r, r, 0f); wantId = Long.MIN_VALUE + 1
         } else { want = null; wantId = Long.MIN_VALUE + 2 }
@@ -8610,7 +8651,7 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
         overlay.highlight = if (lit >= 0) boxes[lit] else null
         // R280-B: in Free, the link under the pointer gets a faint outline, like a mouse's hover on a PC (no pull, no frame).
         // Not on videos or big wrappers (they don't catch the pointer), not while the pointer has faded away or a slider is lit.
-        val hoverU = if (mode == Mode.FREE && !stale && on && lit < 0 && restFade > 0.5f && pageShows() && !aDown) Steering.under(boxes, px, py).takeIf { it >= 0 && catchable.getOrNull(it) !== FAR && targets[it].kind != MEDIA } ?: -1 else -1
+        val hoverU = if (mode == Mode.FREE && !stale && on && lit < 0 && restFade > 0.5f && pageShows() && !aDown) Steering.under(boxes, px, py).takeIf { it >= 0 && catchable.getOrNull(it) !== FAR && targets[it].kind != MEDIA && targets[it].kind != QUIET } ?: -1 else -1
         if (hoverU >= 0) { if (overlay.hover != boxes[hoverU] && overlay.hoverAlpha < 0.05f) overlay.hoverAlpha = 0f; overlay.hover = boxes[hoverU]; overlay.hoverAlpha = min(1f, overlay.hoverAlpha + dt / 0.09f) }
         else overlay.hoverAlpha = max(0f, overlay.hoverAlpha - dt / 0.12f)
         // a slider you are only passing shows how to take hold of it; one you hold shows what left and right do
@@ -8623,7 +8664,7 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
         val remind = lit >= 0 && targets[lit].kind != SLIDER && targets[lit].kind != QUIET && !stickActive && !aDown && now - litSince > 2500L && hints.mode == 0 && hints.isLearned("page", "A")
         // R323 (Emre: no square highlight; the thumb should wiggle and shine a little): Thimble draws nothing there and tells the page
         // (lab 514: while A was held the page re-read its parts, nothing was lit for a moment and Thimble's own frame showed; it stays quiet then)
-        val quietNow = if (lit >= 0 && lit in targets.indices) targets[lit].kind == QUIET else overlay.quiet && (aDown || stale)
+        val quietNow = if (lit >= 0 && lit in targets.indices) targets[lit].kind == QUIET else quietU >= 0 || (overlay.quiet && (aDown || stale))
         if (quietNow != overlay.quiet) page.call("QUIET_LIT", if (quietNow) "1" else "0", null)
         overlay.quiet = quietNow
         overlay.chipAlpha = if (remind) ((now - litSince - 2500L) / 300f).coerceIn(0f, 1f) else 1f
@@ -8977,6 +9018,8 @@ railNoteOn || now - railMovedAt < 900L || jumpT >= 0f || (style == 2 && railMark
         private const val CHAIN = 1000L               // ms: X still held, the next tab closes this long after the last
         private const val SNIP_HOLD_FROM = 250L       // ms: holding X in Snip starts to show as a hold from here
         private const val HOLD = 450L                 // ms: a press this long is a hold
+        private const val TAB_RING_FROM = 140L        // R364: a quick press of X shows nothing; held past this, the close ring appears
+        private const val TAB_HOLD = 640L             // R364: ms to close a tab card with hold X in the menu (the ring needs time to be seen filling)
         private const val POP_AFTER_CHOOSE_MS = 700L  // R313: a menu opening this soon after Choose is that press's answer
         private const val TICK_ONE_MS = 250L          // R313: buzzes closer than this are one moment, so only the first is felt
         private const val RESTAWAY_MS = 180_000L       // R304: away this long, the other tabs rest

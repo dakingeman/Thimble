@@ -254,7 +254,11 @@ function dkLocked(){ return DK.own || lsGet('__labDarkLock') === '1' || !!docume
 var DK_VEIL = ':root{background-color:#17181c!important}:root::after{content:""!important;display:block!important;position:fixed!important;' +
   'left:0!important;top:0!important;right:0!important;bottom:0!important;z-index:2147483647!important;background:#17181c!important;' +
   'pointer-events:none!important;transition:opacity .18s cubic-bezier(.4,0,.6,1)!important;opacity:';
-function dkHold(){ if (DK.hold || DK.active) return; try { var st = document.createElement('style'); st.id = 'thimble-dark-hold'; st.className = 'darkreader';   // the class keeps the engine from treating it as one of the page's own sheets
+// R364 (Emre: "a brief flicker after returning from the game"): Thimble's own pages (the start page, the game, the tour, reader view)
+// are already dark and never get the engine, but at document start they can't say so yet, so the veil went up and faded away again:
+// a graphite frame that only shows against Pure black. Thimble's own pages never get the veil.
+function dkOwnPage(){ try { return location.hostname === '127.0.0.1' && /^\/[a-z0-9_.-]+\.html$/.test(location.pathname); } catch (e) { return false; } }
+function dkHold(){ if (DK.hold || DK.active || dkOwnPage()) return; try { var st = document.createElement('style'); st.id = 'thimble-dark-hold'; st.className = 'darkreader';   // the class keeps the engine from treating it as one of the page's own sheets
   st.textContent = DK_VEIL + '1!important}'; (document.head || document.documentElement).appendChild(st); DK.hold = st; DK.holdAt = performance.now(); dkWatch(); } catch (e) {} try { send({dkv: 1}); } catch (e) {} }
 // R282 (Emre: going back to a page reopened from yesterday showed a black screen until a reload): the veil waited for Thimble
 // to say "go" (with the site's fixes) and had no time limit of its own, so when that word never came the page stayed covered.

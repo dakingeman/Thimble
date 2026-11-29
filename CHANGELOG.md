@@ -30,6 +30,7 @@ Thimble's first public version: a web browser for Android handhelds that you use
 
 **Everything else**
 - A welcome card and a tour you can take again any time.
+- Make Thimble your default browser from Settings, so links from other apps open in it.
 - Quiet sounds and a short buzz as you move and choose, one per press.
 - Pure black for OLED screens; fits wide, 4:3 and phone screens, and sizes itself to your device's memory.
 - Back up and restore your tabs, groups and settings (never passwords).

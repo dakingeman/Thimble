@@ -93,6 +93,8 @@ Straight from an AYN Odin 2 Portal, nothing edited.
 2. Open it and allow installing from this source when Android asks.
 3. Open **Thimble**. A short welcome shows you the buttons; you can take the full tour or skip it.
 
+**Open links from other apps in Thimble:** choose Settings › Browsing › Default browser and pick Thimble.
+
 **Updates:** Thimble can tell you when a new version is out (Settings › About › Tell me about new versions). It asks GitHub once a day and sends nothing else. The free [Obtainium](https://github.com/ImranR98/Obtainium) app can also watch this page and install new versions for you.
 
 **Moving over from Thimble Preview:** the preview is a separate app, so your tabs don't move by themselves.

@@ -76,6 +76,10 @@ reset();
 // R323: the same wave the thread rides on below (one wave, so the tail and the ride meet without a corner)
 const RIDE = 160 / 1.3;
 for (let x = -700; x <= 0; x += 6) trail.push({ x, y: 540 + Math.sin(x / RIDE) * 60 });
+// R364: from the start page the thread is the path the head really took on its way down (handed over by start.html), so the
+// game's first frame is the start page's last and the thread carries straight on
+if (QS.get('from') === 'start') { try { const h = JSON.parse(sessionStorage.getItem('thIntro') || 'null'); sessionStorage.removeItem('thIntro');
+  if (h && h.length > 2) { const ax = OX + HEADX(); trail = h.map(p => ({ x: p[0] - ax, y: p[1] })); trail[trail.length - 1] = { x: 0, y: 540 }; } } catch (e) {} }
 // R323 (Emre: "the game starts right away when you long press the icon"): from the start page there is no title screen. The game
 // is on from the first frame; the thread keeps riding its wave until your first press, and the world speeds up from rest over 0.7 s,
 // so the glide in (which eases to rest) carries straight on.
@@ -108,7 +112,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && sta
 function step(dt) {
   if (state === 'ready') { rideT += dt; d += 160 * dt; y = 540 + Math.sin(d / RIDE) * 60; trailPush(); return; }      // game time, so a paused tab never jumps
   if (state !== 'playing') return;
-  const pace = paceFrom ? Math.min(1, (performance.now() - paceFrom) / 700) : 1, pk = pace * pace * (3 - 2 * pace);
+  // R364 (Emre: the dot should set off and the game start "smoothly … seamlessly"): coming from the start page the world is already
+  // moving a little on the first frame and is up to speed in 0.6 s, so the head's arrival flows straight into the ride, with no stop
+  const pace = paceFrom ? Math.min(1, (performance.now() - paceFrom) / (INTRO ? 600 : 700)) : 1, pk0 = pace * pace * (3 - 2 * pace), pk = INTRO && paceFrom ? 0.25 + 0.75 * pk0 : pk0;
   if (pace >= 1) paceFrom = 0;
   if (riding) { const y0 = y; y = 540 + Math.sin((d + speed() * dt * pk) / RIDE) * 60; vy = dt > 0 ? (y - y0) / dt : 0; }
   else {

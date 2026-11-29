@@ -166,18 +166,22 @@ requestAnimationFrame(function(){requestAnimationFrame(begin)});
     hd.setAttribute('fill','#3DB89F');dot.appendChild(tp);dot.appendChild(hd);
     var asked=false,a=performance.now(),eo=function(x){return 1-Math.pow(1-cl(x),4)},io=function(x){x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},
       ei=function(x){x=cl(x);return x*x};
+    // the way down: straight off the thumb, then easing into the wave the game rides on (its slope where the head rests: 60/123 down)
+    var dx=x1-x0,dy=y1-y0,P1=[x0+dx*.08,y0+dy*.6],P2=[x1-dx*.42,y1-dx*.42*.4875],
+      bz=function(s){var m=1-s,a=m*m*m,b=3*m*m*s,c=3*m*s*s,e=s*s*s;return [a*x0+b*P1[0]+c*P2[0]+e*x1,a*y0+b*P1[1]+c*P2[1]+e*y1]};
+    try{var hand=[];for(var k=0;k<=96;k++){var q=bz(k/96);hand.push([+(q[0]/u).toFixed(1),+(q[1]/u).toFixed(1)])}sessionStorage.setItem('thIntro',JSON.stringify(hand))}catch(x){}
     requestAnimationFrame(function st(){var t=(performance.now()-a)/1000;
-      var r=eo(t/.42),sh=ei((t-.12)/.3),g=io((t-.36)/.8),pf=eo((t-.05)/.5);
+      var r=eo(t/.42),sh=ei((t-.12)/.3),g=io((t-.2)/.86),pf=eo((t-.05)/.5);
       if(sh<1)draw(1,0,r,1-sh);else if(svg.firstChild)svg.innerHTML='';
       veil.style.opacity=f(pf);
-      var hx=x0+(x1-x0)*g,hy=y0+(y1-y0)*g,rad=Math.max(rr*Math.min(1,sh*1.4),0.01);
-      // R323: the thread that grows behind the head is the game's own first thread, point for point (game.html: a tail from 700
-      // back, 540 + sin(x/RIDE) * 60, RIDE = 160/1.3), so the last frame here is the game's first frame
-      if(g>0){var len=700*eo(g),pts='';for(var x=-Math.round(len/6)*6;x<=0;x+=6)pts+=(pts?' L':'M')+f(hx+x*u)+' '+f(hy+Math.sin(x/123.077)*60*u);tp.setAttribute('d',pts)}
+      var hp=bz(g),hx=hp[0],hy=hp[1],rad=Math.max(rr*Math.min(1,sh*1.4),0.01);
+      // R364 (Emre: "the dot begin to move and leaving behind a trail"): the head sets off as it forms, and the thread is the path it
+      // has really taken, drawn behind it. The game is handed that same path (sessionStorage), so it carries on as the game's own thread.
+      if(g>0){var n=Math.max(2,Math.ceil(g*64)),pts='';for(var k=0;k<=n;k++){var q=bz(g*k/n);pts+=(k?' L':'M')+f(q[0])+' '+f(q[1])}tp.setAttribute('d',pts)}
       hd.setAttribute('cx',f(hx));hd.setAttribute('cy',f(hy));hd.setAttribute('r',f(sh>0?rad:0.01));
       // lab 514 measured 100 ms between the last frame here and the game's first: the game is asked for while the head is within
       // 2 px of rest, so that wait happens while it is still settling
-      if(!asked&&t>=1.09){asked=true;go()}
+      if(!asked&&t>=.98){asked=true;go()}
       if(t<1.16)requestAnimationFrame(st);else if(!asked){asked=true;go()}})}
   svg.addEventListener('pointerdown',down);addEventListener('pointerup',up);addEventListener('pointercancel',up);
   svg.addEventListener('contextmenu',function(e){e.preventDefault()});

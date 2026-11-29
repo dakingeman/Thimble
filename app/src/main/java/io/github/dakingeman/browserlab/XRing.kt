@@ -25,3 +25,13 @@ class XRing(context: Context) : View(context) {
         badges.draw(c, listOf(key), cx - badges.width(key) / 2f, cy)
     }
 }
+
+/**
+ * R365-B (Emre's pick): holding X on a tab card in the menu. A white line fills along the card's bottom edge, inside its ring,
+ * following the card's own width and corners (the card clips it to its shape), so it fits any card size and is never cut off.
+ */
+class CloseBar(context: Context) : View(context) {
+    var progress = 0f; set(v) { field = v.coerceIn(0f, 1f); invalidate() }
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Look.TEXT }
+    override fun onDraw(c: Canvas) { c.drawRect(0f, 0f, width * progress, height.toFloat(), p) }
+}
