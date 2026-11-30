@@ -1,0 +1,37 @@
+name: Something isn't working
+description: A site that breaks, a button that does the wrong thing, or Thimble closing by itself.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for taking the time! Only the first box is needed. The rest helps me find the problem faster.
+  - type: textarea
+    id: what
+    attributes:
+      label: What went wrong?
+      description: What you did, and what happened. A sentence or two is plenty.
+      placeholder: I opened a link with A and the page went black.
+    validations:
+      required: true
+  - type: input
+    id: site
+    attributes:
+      label: Which site?
+      description: If it happened on a website.
+      placeholder: reddit.com
+  - type: input
+    id: device
+    attributes:
+      label: Your handheld and Android version
+      placeholder: AYN Odin 2 Portal, Android 13
+  - type: input
+    id: version
+    attributes:
+      label: Thimble version
+      description: Leave it empty if you're not sure.
+      placeholder: 1.0.0
+  - type: textarea
+    id: pictures
+    attributes:
+      label: Screenshots or a video
+      description: Drag them into this box if you have any.

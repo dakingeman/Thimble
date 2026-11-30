@@ -1,0 +1,2 @@
+# Keeps "Open a blank issue" available, so Thimble's own crash report link (which fills in the title and text) still works.
+blank_issues_enabled: true

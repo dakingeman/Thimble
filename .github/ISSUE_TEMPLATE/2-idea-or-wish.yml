@@ -1,0 +1,16 @@
+name: An idea or a wish
+description: Something you'd like Thimble to do, or to do better.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      placeholder: Let me pin my favourite sites to the start page.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: How would it help you?
+      description: Optional, but it helps me decide what comes first.
