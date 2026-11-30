@@ -25,6 +25,8 @@
 
 It runs on Firefox's engine with uBlock Origin built in, so ads, trackers, pop-ups and cookie banners stay out from the first page. Made for handhelds like the AYN Odin, Retroid Pocket and Anbernic, it works on any 64-bit Android device with a gamepad. Free and open source, with no ads, no account and no tracking.
 
+https://github.com/user-attachments/assets/a5f38139-b59e-40f8-9951-8d488f768f46
+
 <p align="center"><img src="docs/images/feature-01-wikis-without-junk.png" alt="Ads, trackers and cookie pop-ups kept out"></p>
 
 <p align="center"><img src="docs/images/feature-09-dark-mode.png" alt="Dark mode for every site"></p>
