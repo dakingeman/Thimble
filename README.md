@@ -184,7 +184,7 @@ Yes. No ads, no in-app purchases, no account. The code is open source under GPL-
 - Built on [GeckoView](https://mozilla.github.io/geckoview/), Firefox's engine by Mozilla (MPL 2.0).
 - Add-ons, installed from Mozilla's add-on site: [uBlock Origin](https://github.com/gorhill/uBlock) (GPL 3.0), [I still don't care about cookies](https://github.com/OhMyGuus/I-Still-Dont-Care-About-Cookies) (GPL 3.0) and [Dark Reader](https://github.com/darkreader/darkreader) (MIT).
 - [Readability](https://github.com/mozilla/readability) by Mozilla and [AndroidSVG](https://github.com/BigBadaboom/androidsvg) (Apache 2.0). Icons from [Lucide](https://lucide.dev) (ISC).
-- Thanks to forevernolv, Thimble's first tester, who found more in fifteen minutes than I did in a week.
+- Thanks to the preview testers: forevernolv, Thimble's first tester, who found more in fifteen minutes than I did in a week, and CrossCroissants and Mobile_Bar_1392.
 
 ## Who made this
 
