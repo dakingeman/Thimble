@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="#screenshots">Screenshots</a> · <a href="#install">Install</a> · <a href="#features">Features</a> · <a href="#controls">Controls</a> · <a href="#privacy">Privacy</a> · <a href="#questions">Questions</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="../../issues/new">Report a problem</a>
+  <a href="#screenshots">Screenshots</a> · <a href="#install">Install</a> · <a href="#features">Features</a> · <a href="#controls">Controls</a> · <a href="#privacy">Privacy</a> · <a href="#questions">Questions</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="../../issues/new/choose">Report a problem</a>
 </p>
 
 <br>
@@ -159,7 +159,7 @@ Thimble keeps no passwords itself. Private tabs leave nothing behind, and get no
 
 ### Which handhelds does it work on?
 
-Anything with Android 10 or newer, a 64-bit chip (arm64) and built-in controls or a gamepad. Thimble 1.0 is tested on the AYN Odin 2 Portal (Android 13). Other handhelds should work; if yours doesn't, please [open an issue](../../issues/new) with the model and Android version.
+Anything with Android 10 or newer, a 64-bit chip (arm64) and built-in controls or a gamepad. Thimble 1.0 is tested on the AYN Odin 2 Portal (Android 13). Other handhelds should work; if yours doesn't, please [open an issue](../../issues/new/choose) with the model and Android version.
 
 ### Can I still use the touchscreen?
 
@@ -194,7 +194,7 @@ I'm Emre, and I don't write code. I want to say that plainly: every line of Thim
 
 I'm sharing it to give something back to the community. There's no catch and nothing is for sale.
 
-Since I can't read the code myself, I can't promise it's flawless, and I can only test it on my own device. If something goes wrong on yours, please [open an issue](../../issues/new) and tell me what happened. If you can read code, improvements are very welcome.
+Since I can't read the code myself, I can't promise it's flawless, and I can only test it on my own device. If something goes wrong on yours, please [open an issue](../../issues/new/choose) and tell me what happened. If you can read code, improvements are very welcome.
 
 ## Licence
 
